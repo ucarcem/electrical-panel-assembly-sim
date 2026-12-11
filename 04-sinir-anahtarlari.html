@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1.1.4 Sınır Anahtarları | Limit Switches Simulator (TR / EN)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .back-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .back-btn:hover { background: rgba(56, 189, 248, 0.2); }
+    .title-group span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .title-group h1 { font-size: 1.08rem; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.2rem;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent); color: #0f172a; }
+    main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 920px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+      gap: 0.5rem;
+    }
+    .panel-header h2 { font-size: 1.05rem; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .type-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+    }
+    .tab-btn {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 0.65rem 0.5rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s;
+      text-align: center;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+    .mode-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.9rem;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .mode-bar span { font-size: 0.84rem; font-weight: 700; color: var(--muted); }
+    .mode-pills { display: flex; gap: 0.45rem; }
+    .m-btn {
+      background: #0b1220;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .m-btn.active {
+      border-color: var(--warning);
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+    }
+    .stage-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .slider-box {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .quick-btns {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+    .q-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 0.48rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .q-btn:hover { border-color: var(--accent); }
+    .q-btn.danger { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .contacts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      width: 100%;
+    }
+    .c-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+    .c-card h4 { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem; }
+    .c-pill {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+    .c-closed { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .c-open { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .feedback-box {
+      background: #0b1220;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+    .feedback-box.warn { border-left-color: var(--warning); background: rgba(245, 158, 11, 0.08); }
+    .feedback-box.err { border-left-color: var(--danger); background: rgba(239, 68, 68, 0.12); }
+    .info-card {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1.05rem;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .info-card h3 { font-size: 0.94rem; color: var(--accent); }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      background: #0b1220;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .spec-table th, .spec-table td {
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.65rem;
+      text-align: left;
+    }
+    .spec-table th { background: #162032; color: var(--accent); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: #0b1120;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="nav-left">
+        <a href="index.html" class="back-btn" data-i18n="backBtn">← Ana Sayfa</a>
+        <div class="title-group">
+          <span>MEGEP 522EE0068 • 1.1.4</span>
+          <h1 data-i18n="pageTitle">Sınır Anahtarları (Limit Switches)</h1>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SOL PANEL: SİMÜLATÖR -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="simTitle">Yapı ve Çalışma Prensibi (Şekil 1.5 – 1.7)</h2>
+        <span class="badge" id="status-badge">NORMAL KONUM</span>
+      </div>
+
+      <div class="type-tabs">
+        <button class="tab-btn active" id="tab-roller" onclick="setSwitchType('roller')" data-i18n="tRoller">1. Makaralı Tip</button>
+        <button class="tab-btn" id="tab-plunger" onclick="setSwitchType('plunger')" data-i18n="tPlunger">2. Pimli Tip</button>
+        <button class="tab-btn" id="tab-magnetic" onclick="setSwitchType('magnetic')" data-i18n="tMagnetic">3. Manyetik Tip</button>
+      </div>
+
+      <div class="mode-bar">
+        <span data-i18n="modeLbl">Çalışma Şekli:</span>
+        <div class="mode-pills">
+          <button class="m-btn active" id="mode-mom" onclick="setWorkMode('momentary')" data-i18n="mMom">Ani Temaslı</button>
+          <button class="m-btn" id="mode-lat" onclick="setWorkMode('latched')" data-i18n="mLat">Kalıcı Tip</button>
+        </div>
+      </div>
+
+      <div class="stage-box">
+        <!-- SVG SAHNE -->
+        <svg viewBox="0 0 440 210" style="width:100%; max-width:440px; height:auto;" aria-label="Limit Switch Mechanism">
+          <!-- Zemin / Referans Çizgisi -->
+          <line x1="20" y1="185" x2="420" y2="185" stroke="#334155" stroke-width="2" />
+
+          <!-- 1. MAKARALI SINIR ANAHTARI (ŞEKİL 1.5) -->
+          <g id="scene-roller">
+            <!-- Sabit Gövde -->
+            <rect x="225" y="95" width="115" height="75" rx="6" fill="#065f46" stroke="#34d399" stroke-width="2" />
+            <text x="282" y="136" text-anchor="middle" fill="#ecfdf5" font-size="11" font-weight="700" id="svg-fixed-r">SABİT GÖVDE</text>
+            <!-- Pim -->
+            <rect id="roller-pin" x="206" y="124" width="20" height="16" rx="2" fill="#93c5fd" />
+            <!-- Mafsallı Kol + Makara -->
+            <g id="roller-arm" transform="rotate(-24 222 162)" style="transition: transform 0.12s;">
+              <line x1="222" y1="162" x2="185" y2="75" stroke="#fb923c" stroke-width="8" stroke-linecap="round" />
+              <circle cx="185" cy="75" r="16" fill="#78716c" stroke="#cbd5e1" stroke-width="2.5" />
+              <circle cx="185" cy="75" r="5" fill="#38bdf8" />
+            </g>
+            <!-- Hareketli Parça Çıkıntısı -->
+            <g id="cam-piece" transform="translate(0, 0)">
+              <path d="M 70,185 L 70,55 C 70,40 102,40 102,55 L 102,115 L 132,135 L 132,185 Z" fill="#475569" stroke="#94a3b8" stroke-width="2" />
+              <text x="95" y="165" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="700" id="svg-mov-r">HAREKETLİ</text>
+            </g>
+          </g>
+
+          <!-- 2. PİMLİ SINIR ANAHTARI (ŞEKİL 1.6) -->
+          <g id="scene-plunger" style="display:none;">
+            <!-- Sabit Anahtar Gövdesi -->
+            <rect x="65" y="95" width="115" height="65" rx="6" fill="#065f46" stroke="#34d399" stroke-width="2" id="plunger-body" />
+            <rect x="180" y="106" width="14" height="43" rx="2" fill="#991b1b" />
+            <!-- Hareketli Pim -->
+            <rect id="plunger-pin" x="194" y="117" width="38" height="21" rx="4" fill="#93c5fd" stroke="#e2e8f0" stroke-width="1.5" />
+            <!-- Kurs Sınırı İşareti -->
+            <line x1="202" y1="84" x2="202" y2="172" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4,3" />
+            <text x="202" y="77" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="700" id="svg-stroke-lim">KURS SINIRI</text>
+            <!-- Hareketli Parça -->
+            <g id="plunger-block" transform="translate(0, 0)">
+              <rect x="275" y="100" width="95" height="55" rx="4" fill="#475569" stroke="#94a3b8" stroke-width="2" />
+              <text x="322" y="132" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="700" id="svg-mov-p">HAREKETLİ PARÇA</text>
+            </g>
+          </g>
+
+          <!-- 3. MANYETİK SINIR ANAHTARI (ŞEKİL 1.7) -->
+          <g id="scene-magnetic" style="display:none;">
+            <!-- Alt Sabit Kontak Bloku (Reed Kontak) -->
+            <rect x="145" y="128" width="150" height="40" rx="6" fill="#334155" stroke="#64748b" stroke-width="2" />
+            <rect x="165" y="137" width="110" height="22" rx="11" fill="#0e7490" stroke="#67e8f9" stroke-width="1.5" />
+            <!-- Reed Kontak Yaprakları -->
+            <line x1="175" y1="148" x2="222" y2="148" stroke="#f8fafc" stroke-width="2.5" />
+            <line id="reed-blade" x1="265" y1="148" x2="218" y2="141" stroke="#f8fafc" stroke-width="2.5" />
+            <text x="220" y="180" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700" id="svg-reed-lbl">SABİT KONTAK BLOKU</text>
+
+            <!-- Manyetik Alan Çizgileri -->
+            <g id="mag-field" opacity="0.25" style="transition: opacity 0.2s;">
+              <path d="M 180,82 C 180,122 260,122 260,82" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,3"/>
+              <path d="M 165,82 C 165,134 275,134 275,82" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4,3"/>
+            </g>
+
+            <!-- Üst Hareketli Sabit Mıknatıs -->
+            <g id="magnet-block" transform="translate(-110, 0)">
+              <rect x="145" y="42" width="150" height="40" rx="5" fill="#475569" stroke="#cbd5e1" stroke-width="2" />
+              <rect x="160" y="48" width="32" height="28" rx="3" fill="#0284c7" />
+              <text x="176" y="61" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">N</text>
+              <text x="176" y="72" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">S</text>
+              <rect x="248" y="48" width="32" height="28" rx="3" fill="#0284c7" />
+              <text x="264" y="61" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">N</text>
+              <text x="264" y="72" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">S</text>
+              <text x="220" y="34" text-anchor="middle" fill="#fde047" font-size="10" font-weight="700" id="svg-mag-lbl">SABİT MIKNATIS</text>
+            </g>
+          </g>
+        </svg>
+
+        <div class="slider-box">
+          <div class="slider-top">
+            <span data-i18n="sliderLbl">Hareketli Parça Konumu:</span>
+            <span id="pos-val" style="color:var(--accent);">0 %</span>
+          </div>
+          <input type="range" id="motion-slider" min="0" max="100" value="0" oninput="onSlide(this.value)" />
+          <div class="quick-btns">
+            <button class="q-btn" onclick="setSlideVal(0)" data-i18n="btnHome">Başlangıç (0%)</button>
+            <button class="q-btn" onclick="setSlideVal(65)" data-i18n="btnHit">Anahtara Temas / Karşılama</button>
+            <button class="q-btn danger" id="btn-overtravel" onclick="setSlideVal(100)" data-i18n="btnOver">Kurs Aşımı (100%)</button>
+            <button class="q-btn" id="btn-reverse" style="display:none; border-color:#f59e0b; color:#fde68a;" onclick="resetLatched()" data-i18n="btnRev">Ters Yön Hareketi (Reset)</button>
+          </div>
+        </div>
+
+        <div class="contacts-row">
+          <div class="c-card">
+            <h4 data-i18n="cNoTitle">Normalde Açık Kontak (NO)</h4>
+            <span class="c-pill c-open" id="st-no">AÇIK (0)</span>
+          </div>
+          <div class="c-card">
+            <h4 data-i18n="cNcTitle">Normalde Kapalı Kontak (NC)</h4>
+            <span class="c-pill c-closed" id="st-nc">KAPALI (1)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback-box" id="sim-feedback"></div>
+    </section>
+
+    <!-- SAĞ PANEL: TEKNİK BİLGİLER -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="rightTitle">Sınır Anahtarı Çeşitleri ve Özellikleri</h2>
+        <span class="badge" data-i18n="rightBadge">Mekanik / Manyetik</span>
+      </div>
+
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th data-i18n="thType">Çeşidi</th>
+            <th data-i18n="thPrinciple">Çalışma Prensibi</th>
+            <th data-i18n="thNote">Kritik Nokta</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong data-i18n="r1T">Makaralı Sınır Anahtarı</strong></td>
+            <td data-i18n="r1P">Sabit gövdeye bağlıdır; hareketli parçadaki çıkıntı makaraya çarparak kontakları değiştirir.</td>
+            <td data-i18n="r1N">Sürtünmeyi azaltır ve yandan gelen kam hareketlerine uygundur.</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="r2T">Pimli Sınır Anahtarı</strong></td>
+            <td data-i18n="r2P">Hareketli parça doğrudan anahtarın pimine çarparak kontak durumunu değiştirir.</td>
+            <td data-i18n="r2N">Pim hareket kursu yeterli olmalıdır; parça kurs mesafesinde duramazsa anahtar parçalanır.</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="r3T">Manyetik Sınır Anahtarı</strong></td>
+            <td data-i18n="r3P">Mekanik temas olmadan sabit mıknatıs ile kontak bloku karşı karşıya gelince manyetik çekimle çalışır.</td>
+            <td data-i18n="r3N">Mekanik aşınma yoktur; kontak bloku sabit, mıknatıs hareketli kısma bağlanır.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info-card">
+        <h3 data-i18n="workModesTitle">Çalışma Şekillerine Göre Sınır Anahtarları</h3>
+        <p data-i18n="wm1"><strong>Ani Temaslı Sınır Anahtarı:</strong> Durum değiştirmesine neden olan hareket ortadan kalktığında hemen normal konumuna geri döner.</p>
+        <p data-i18n="wm2"><strong>Kalıcı Tip Sınır Anahtarı:</strong> Hareket nedeniyle durum değiştirdiğinde yeni konumunda kalır; otomatik geri dönmez. Ters yöndeki başka bir hareket anahtarı normal konumuna döndürür.</p>
+      </div>
+
+      <div class="info-card" style="border-color: rgba(239, 68, 68, 0.4);">
+        <h3 style="color:#fca5a5;" data-i18n="warnCardTitle">Pimli Tiplerde Kurs Mesafesi Uyarısı (Bölüm 1.1.4.2)</h3>
+        <p data-i18n="warnCardBody">Pimli sınır anahtarlarında pimin hareket kursunun uygun büyüklükte seçilmesi gerekir. Aksi takdirde hareketli parça sınır anahtarının kursu kadar mesafede duramaz ve sınır anahtarının fiziksel olarak parçalanmasına neden olur.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footerNote">MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.1.4 Sınır Anahtarları</span>
+  </footer>
+
+  <script>
+    let lang = localStorage.getItem('panelSimLang') || 'tr';
+    let switchType = 'roller';
+    let workMode = 'momentary';
+    let sliderVal = 0;
+    let latchedTriggered = false;
+
+    const i18n = {
+      tr: {
+        backBtn: '← Ana Sayfa',
+        pageTitle: 'Sınır Anahtarları (Limit Switches)',
+        simTitle: 'Yapı ve Çalışma Prensibi (Şekil 1.5 – 1.7)',
+        tRoller: '1. Makaralı Tip',
+        tPlunger: '2. Pimli Tip',
+        tMagnetic: '3. Manyetik Tip',
+        modeLbl: 'Çalışma Şekli:',
+        mMom: 'Ani Temaslı',
+        mLat: 'Kalıcı Tip',
+        sliderLbl: 'Hareketli Parça Konumu:',
+        btnHome: 'Başlangıç (0%)',
+        btnHit: 'Temas / Karşılama (65%)',
+        btnOver: 'Kurs Aşımı (100%)',
+        btnRev: 'Ters Yön Hareketi (Reset)',
+        cNoTitle: 'Normalde Açık Kontak (NO)',
+        cNcTitle: 'Normalde Kapalı Kontak (NC)',
+        rightTitle: 'Sınır Anahtarı Çeşitleri ve Özellikleri',
+        rightBadge: 'Mekanik / Manyetik',
+        thType: 'Çeşidi',
+        thPrinciple: 'Çalışma Prensibi',
+        thNote: 'Kritik Nokta',
+        r1T: 'Makaralı Sınır Anahtarı',
+        r1P: 'Sabit gövdeye bağlıdır; hareketli parçadaki çıkıntı makaraya çarparak kontakları değiştirir.',
+        r1N: 'Yandan gelen kam hareketlerine uygundur, sürtünmeyi azaltır.',
+        r2T: 'Pimli Sınır Anahtarı',
+        r2P: 'Hareketli parça pime çarptığında kontaklar konum değiştirir.',
+        r2N: 'Kurs mesafesi yetersizse ve parça duramazsa anahtar parçalanır.',
+        r3T: 'Manyetik Sınır Anahtarı',
+        r3P: 'Sabit mıknatıs ile kontak bloku karşı karşıya gelince manyetik alan kontağı çeker.',
+        r3N: 'Mekanik temas olmadan çalışır; kontak bloku sabit, mıknatıs hareketlidir.',
+        workModesTitle: 'Çalışma Şekillerine Göre Çeşitleri',
+        wm1: 'Ani Temaslı Sınır Anahtarı: Hareket ortadan kalktığında hemen normal konumuna döner.',
+        wm2: 'Kalıcı Tip Sınır Anahtarı: Yeni konumunda kalır; ancak ters yöndeki başka bir hareketle normal konumuna döner.',
+        warnCardTitle: 'Pimli Tiplerde Kurs Mesafesi Uyarısı (Bölüm 1.1.4.2)',
+        warnCardBody: 'Pimli sınır anahtarlarında pimin hareket kursunun uygun büyüklükte olması gerekir. Hareketli parça sınır anahtarının kursu kadar mesafede duramazsa anahtar parçalanır.',
+        footerNote: 'MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.1.4 Sınır Anahtarları',
+        svgFixed: 'SABİT GÖVDE',
+        svgMov: 'HAREKETLİ PARÇA',
+        svgStroke: 'KURS SINIRI',
+        svgReed: 'SABİT KONTAK BLOKU',
+        svgMag: 'SABİT MIKNATIS',
+        bNormal: 'NORMAL KONUM',
+        bActive: 'TETİKLENDİ (KONTAK DEĞİŞTİ)',
+        bLatched: 'KALICI KONUMDA (TERS HAREKET BEKLİYOR)',
+        bDamaged: 'KURS AŞIMI — ANAHTAR HASAR GÖRDÜ!',
+        openTxt: 'AÇIK (0)',
+        closedTxt: 'KAPALI (1)',
+        msgNormal: '<strong>Normal Durum:</strong> Hareketli parça henüz sınır anahtarına ulaşmadı. Normalde açık (NO) kontak açık, normalde kapalı (NC) kontak kapalıdır.',
+        msgActiveMom: '<strong>Ani Temaslı Tetikleme:</strong> Sınır anahtarı uyarıldı; kapalı kontak açıldı, açık kontak kapandı. Hareket geri çekildiğinde anahtar hemen normal konumuna dönecektir.',
+        msgActiveLat: '<strong>Kalıcı Tip Tetikleme:</strong> Anahtar durum değiştirdi ve hareket uzaklaşsa bile yeni konumunda kilitli kalır. Normal konuma dönmesi için ters yönde hareket gerekir.',
+        msgDamage: '<strong>Kritik Uyarı (Kurs Aşımı!):</strong> Hareketli parça, pimli sınır anahtarının kurs mesafesi içinde duramadı ve anahtar gövdesine çarparak parçalanmasına neden oldu!'
+      },
+      en: {
+        backBtn: '← Home Portal',
+        pageTitle: 'Limit Switches (Sınır Anahtarları)',
+        simTitle: 'Structure & Operating Principle (Fig. 1.5 – 1.7)',
+        tRoller: '1. Roller Type',
+        tPlunger: '2. Plunger (Pin) Type',
+        tMagnetic: '3. Magnetic Type',
+        modeLbl: 'Operating Mode:',
+        mMom: 'Momentary',
+        mLat: 'Maintained (Latched)',
+        sliderLbl: 'Moving Part Position:',
+        btnHome: 'Home (0%)',
+        btnHit: 'Actuate / Align (65%)',
+        btnOver: 'Over-Travel (100%)',
+        btnRev: 'Reverse Motion (Reset)',
+        cNoTitle: 'Normally Open Contact (NO)',
+        cNcTitle: 'Normally Closed Contact (NC)',
+        rightTitle: 'Limit Switch Types & Characteristics',
+        rightBadge: 'Mechanical / Magnetic',
+        thType: 'Type',
+        thPrinciple: 'Operating Principle',
+        thNote: 'Key Consideration',
+        r1T: 'Roller Limit Switch',
+        r1P: 'Mounted on the stationary frame; a cam lobe on the moving part strikes the roller to switch contacts.',
+        r1N: 'Reduces friction and handles lateral cam actuation smoothly.',
+        r2T: 'Plunger (Pin) Limit Switch',
+        r2P: 'A moving projection pushes directly against the plunger pin to change contact states.',
+        r2N: 'Plunger stroke must be sufficient; if the moving part cannot stop within the stroke, the switch breaks.',
+        r3T: 'Magnetic Limit Switch',
+        r3P: 'Non-contact actuation: a permanent magnet aligns with the stationary reed contact block.',
+        r3N: 'Zero mechanical wear; contact block is stationary, permanent magnet is on the moving part.',
+        workModesTitle: 'Classification by Operating Action',
+        wm1: 'Momentary Limit Switch: Immediately returns to its normal position once the actuating motion is removed.',
+        wm2: 'Maintained Limit Switch: Remains in its switched state after actuation; requires an opposite-direction motion to reset.',
+        warnCardTitle: 'Plunger Stroke Warning (Section 1.1.4.2)',
+        warnCardBody: 'In plunger-type limit switches, the pin stroke must be sized properly. If the moving part cannot stop within the switch stroke distance, it will crush the limit switch.',
+        footerNote: 'MEGEP "Preparing the Panel for Assembly" (522EE0068) • Section 1.1.4 Limit Switches',
+        svgFixed: 'STATIONARY BODY',
+        svgMov: 'MOVING PART',
+        svgStroke: 'STROKE LIMIT',
+        svgReed: 'STATIONARY CONTACT BLOCK',
+        svgMag: 'PERMANENT MAGNET',
+        bNormal: 'NORMAL STATE',
+        bActive: 'ACTUATED (CONTACTS SWITCHED)',
+        bLatched: 'LATCHED STATE (NEEDS REVERSE MOTION)',
+        bDamaged: 'OVER-TRAVEL — SWITCH CRUSHED!',
+        openTxt: 'OPEN (0)',
+        closedTxt: 'CLOSED (1)',
+        msgNormal: '<strong>Normal State:</strong> The moving part has not reached the limit switch. The NO contact remains open and the NC contact remains closed.',
+        msgActiveMom: '<strong>Momentary Actuation:</strong> The limit switch is actuated; NC opened and NO closed. Removing the motion immediately restores normal state.',
+        msgActiveLat: '<strong>Maintained Actuation:</strong> The switch changed state and holds it even if the actuator moves away. A reverse-direction motion is needed to reset.',
+        msgDamage: '<strong>Critical Warning (Over-Travel!):</strong> The moving part failed to stop within the plunger stroke distance and crushed the limit switch housing!'
+      }
+    };
+
+    function setSwitchType(type) {
+      switchType = type;
+      latchedTriggered = false;
+      ['roller', 'plunger', 'magnetic'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === type);
+        document.getElementById('scene-' + t).style.display = t === type ? 'block' : 'none';
+      });
+      document.getElementById('btn-overtravel').style.display = type === 'plunger' ? 'inline-block' : 'none';
+      updateSim();
+    }
+
+    function setWorkMode(mode) {
+      workMode = mode;
+      latchedTriggered = false;
+      document.getElementById('mode-mom').classList.toggle('active', mode === 'momentary');
+      document.getElementById('mode-lat').classList.toggle('active', mode === 'latched');
+      document.getElementById('btn-reverse').style.display = mode === 'latched' ? 'inline-block' : 'none';
+      updateSim();
+    }
+
+    function setSlideVal(v) {
+      document.getElementById('motion-slider').value = v;
+      onSlide(v);
+    }
+
+    function onSlide(v) {
+      sliderVal = parseInt(v);
+      document.getElementById('pos-val').textContent = sliderVal + ' %';
+      updateSim();
+    }
+
+    function resetLatched() {
+      latchedTriggered = false;
+      setSlideVal(0);
+    }
+
+    function updateSim() {
+      const t = i18n[lang];
+      let physicalHit = false;
+      let overTravel = false;
+
+      if (switchType === 'roller') {
+        const shiftX = (sliderVal / 100) * 65;
+        document.getElementById('cam-piece').setAttribute('transform', `translate(${shiftX}, 0)`);
+        physicalHit = sliderVal >= 48;
+        const armAngle = physicalHit ? 6 : -24;
+        document.getElementById('roller-arm').setAttribute('transform', `rotate(${armAngle} 222 162)`);
+        document.getElementById('roller-pin').setAttribute('x', physicalHit ? 214 : 206);
+      } else if (switchType === 'plunger') {
+        const shiftX = -(sliderVal / 100) * 95;
+        document.getElementById('plunger-block').setAttribute('transform', `translate(${shiftX}, 0)`);
+        physicalHit = sliderVal >= 45;
+        overTravel = sliderVal >= 88;
+        const pinX = overTravel ? 172 : (physicalHit ? 182 : 194);
+        document.getElementById('plunger-pin').setAttribute('x', pinX);
+        document.getElementById('plunger-body').setAttribute('fill', overTravel ? '#7f1d1d' : '#065f46');
+        document.getElementById('plunger-body').setAttribute('stroke', overTravel ? '#ef4444' : '#34d399');
+      } else if (switchType === 'magnetic') {
+        const shiftX = -110 + (sliderVal / 100) * 220;
+        document.getElementById('magnet-block').setAttribute('transform', `translate(${shiftX}, 0)`);
+        physicalHit = sliderVal >= 38 && sliderVal <= 68;
+        document.getElementById('mag-field').setAttribute('opacity', physicalHit ? '1' : '0.2');
+        const blade = document.getElementById('reed-blade');
+        if (physicalHit || (workMode === 'latched' && latchedTriggered)) {
+          blade.setAttribute('y2', '148');
+          blade.setAttribute('stroke', '#4ade80');
+        } else {
+          blade.setAttribute('y2', '140');
+          blade.setAttribute('stroke', '#f8fafc');
+        }
+      }
+
+      if (physicalHit && workMode === 'latched') {
+        latchedTriggered = true;
+      }
+
+      const isActuated = workMode === 'latched' ? latchedTriggered : physicalHit;
+
+      const noEl = document.getElementById('st-no');
+      const ncEl = document.getElementById('st-nc');
+      noEl.textContent = isActuated ? t.closedTxt : t.openTxt;
+      noEl.className = 'c-pill ' + (isActuated ? 'c-closed' : 'c-open');
+
+      ncEl.textContent = isActuated ? t.openTxt : t.closedTxt;
+      ncEl.className = 'c-pill ' + (isActuated ? 'c-open' : 'c-closed');
+
+      const badge = document.getElementById('status-badge');
+      const fb = document.getElementById('sim-feedback');
+
+      if (overTravel) {
+        badge.textContent = t.bDamaged;
+        fb.className = 'feedback-box err';
+        fb.innerHTML = t.msgDamage;
+      } else if (isActuated) {
+        badge.textContent = workMode === 'latched' && !physicalHit ? t.bLatched : t.bActive;
+        fb.className = workMode === 'latched' ? 'feedback-box warn' : 'feedback-box';
+        fb.innerHTML = workMode === 'latched' ? t.msgActiveLat : t.msgActiveMom;
+      } else {
+        badge.textContent = t.bNormal;
+        fb.className = 'feedback-box';
+        fb.innerHTML = t.msgNormal;
+      }
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      localStorage.setItem('panelSimLang', lang);
+      document.documentElement.lang = lang;
+      document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      const t = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      document.getElementById('svg-fixed-r').textContent = t.svgFixed;
+      document.getElementById('svg-mov-r').textContent = t.svgMov;
+      document.getElementById('svg-stroke-lim').textContent = t.svgStroke;
+      document.getElementById('svg-mov-p').textContent = t.svgMov;
+      document.getElementById('svg-reed-lbl').textContent = t.svgReed;
+      document.getElementById('svg-mag-lbl').textContent = t.svgMag;
+      updateSim();
+    }
+
+    setLang(lang);
+  </script>
+</body>
+</html>

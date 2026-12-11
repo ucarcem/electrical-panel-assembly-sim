@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1.1.7 Röleler | Control Relays Simulator (TR / EN)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .back-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .back-btn:hover { background: rgba(56, 189, 248, 0.2); }
+    .title-group span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .title-group h1 { font-size: 1.08rem; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.2rem;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent); color: #0f172a; }
+    main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 940px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+      gap: 0.5rem;
+    }
+    .panel-header h2 { font-size: 1.05rem; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .mode-bar {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+    .m-btn {
+      flex: 1;
+      min-width: 145px;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 0.75rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .m-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+    .stage-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .action-row {
+      display: flex;
+      gap: 0.65rem;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+    .coil-btn {
+      flex: 1;
+      min-width: 170px;
+      padding: 0.72rem 1rem;
+      border-radius: 10px;
+      border: 2px solid var(--success);
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .coil-btn.on {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+    .disc-btn {
+      padding: 0.72rem 0.9rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--warning);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .disc-btn.active {
+      background: rgba(245, 158, 11, 0.25);
+      border-color: #fbbf24;
+    }
+    .contacts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      width: 100%;
+    }
+    .c-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+    .st-pill {
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+    .closed { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .open { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .info-box {
+      background: #0b1220;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    .info-box.warn { border-left-color: var(--warning); background: rgba(245, 158, 11, 0.08); }
+    .info-box.err { border-left-color: var(--danger); background: rgba(239, 68, 68, 0.12); }
+    .check-card {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      font-size: 0.85rem;
+    }
+    .check-card h3 { font-size: 0.94rem; color: var(--accent); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    select, input {
+      width: 100%;
+      margin-top: 0.25rem;
+      background: #162032;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.86rem;
+    }
+    .check-result {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+      color: #e2e8f0;
+      font-size: 0.83rem;
+      line-height: 1.5;
+    }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      background: #0b1220;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .spec-table th, .spec-table td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.6rem;
+      text-align: left;
+    }
+    .spec-table th { background: #162032; color: var(--accent); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: #0b1120;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="nav-left">
+        <a href="index.html" class="back-btn" data-i18n="backBtn">← Ana Sayfa</a>
+        <div class="title-group">
+          <span>MEGEP 522EE0068 • 1.1.7</span>
+          <h1 data-i18n="pageTitle">Röleler (Control Relays)</h1>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SOL PANEL: RÖLE YAPISI VE ÇALIŞMA SİMÜLATÖRÜ -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="simTitle">Röle Yapısı ve Çalışması (Şekil 1.19)</h2>
+        <span class="badge" id="relay-badge">ENERJİSİZ</span>
+      </div>
+
+      <div class="mode-bar">
+        <button class="m-btn active" id="m-dc" onclick="setRelayType('dc')" data-i18n="mDc">DC Röle (Yumuşak Demir + Plastik Pul)</button>
+        <button class="m-btn" id="m-ac" onclick="setRelayType('ac')" data-i18n="mAc">AC Röle (Sac Paket + Bakır Halka)</button>
+      </div>
+
+      <div class="stage-box">
+        <svg viewBox="0 0 430 220" style="width:100%; max-width:430px; height:auto;" aria-label="Relay Structure Diagram">
+          <!-- Besleme Hatları ve C1 Sönümleme Kondansatörü -->
+          <line x1="85" y1="22" x2="85" y2="62" stroke="#94a3b8" stroke-width="2.5" />
+          <line x1="85" y1="142" x2="85" y2="195" stroke="#94a3b8" stroke-width="2.5" />
+          <circle cx="85" cy="195" r="5" fill="#38bdf8" />
+          <circle cx="145" cy="195" r="5" fill="#38bdf8" />
+          <line x1="85" y1="195" x2="145" y2="195" stroke="#94a3b8" stroke-width="2.5" />
+          <!-- C1 Kondansatör Paralel -->
+          <line x1="115" y1="158" x2="115" y2="174" stroke="#f59e0b" stroke-width="2" />
+          <line x1="103" y1="174" x2="127" y2="174" stroke="#f59e0b" stroke-width="2.5" />
+          <line x1="103" y1="181" x2="127" y2="181" stroke="#f59e0b" stroke-width="2.5" />
+          <line x1="115" y1="181" x2="115" y2="195" stroke="#f59e0b" stroke-width="2" />
+          <text x="134" y="180" fill="#fde68a" font-size="10" font-weight="700">C1</text>
+
+          <!-- Boyunduruk & Demir Nüve -->
+          <path d="M 65,62 L 195,62 L 195,85 L 90,85 L 90,122 L 195,122 L 195,142 L 65,142 Z"
+                fill="#4d7c0f" stroke="#a3e635" stroke-width="2" />
+          <!-- Bobin Sargısı -->
+          <rect x="98" y="85" width="84" height="37" rx="3" fill="#ea580c" stroke="#fdba74" stroke-width="1.5" />
+          <text x="140" y="108" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" id="svg-coil-lbl">BOBİN</text>
+
+          <!-- Nüve Ucu & Plastik Pul / Bakır Halka -->
+          <rect x="195" y="96" width="24" height="15" rx="2" fill="#78350f" stroke="#d97706" stroke-width="1.5" />
+          <rect id="anti-disc" x="219" y="97" width="6" height="13" rx="1" fill="#fde047" />
+          <text x="222" y="88" text-anchor="middle" fill="#fde047" font-size="9" font-weight="700" id="svg-disc-lbl">PUL</text>
+
+          <!-- Hareketli Palet ve Kontak Grubu -->
+          <g id="relay-pallet" transform="rotate(0 232 62)" style="transition: transform 0.16s ease-out;">
+            <!-- Yay / Geri Çekme -->
+            <line x1="232" y1="54" x2="266" y2="54" stroke="#f59e0b" stroke-width="2.5" />
+            <polygon points="266,49 276,54 266,59" fill="#f59e0b" />
+            <!-- Palet Kolu -->
+            <line x1="232" y1="62" x2="255" y2="146" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" />
+            <text x="262" y="95" fill="#e2e8f0" font-size="10" font-weight="700" id="svg-pallet-lbl">PALET</text>
+
+            <!-- Hareketli Kontak Köprüsü -->
+            <line id="relay-bridge" x1="232" y1="142" x2="274" y2="142" stroke="#4ade80" stroke-width="4" stroke-linecap="round" />
+          </g>
+
+          <!-- Sabit Kontak 1 (NO) ve Kontak 2 (NC) -->
+          <circle cx="226" cy="142" r="5" fill="#f87171" />
+          <line x1="226" y1="147" x2="226" y2="176" stroke="#94a3b8" stroke-width="2.5" />
+          <circle cx="226" cy="176" r="4.5" fill="#38bdf8" />
+          <text x="226" y="192" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="800">1 (NA)</text>
+
+          <circle cx="278" cy="142" r="5" fill="#4ade80" />
+          <line x1="278" y1="147" x2="278" y2="176" stroke="#94a3b8" stroke-width="2.5" />
+          <circle cx="278" cy="176" r="4.5" fill="#38bdf8" />
+          <text x="278" y="192" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="800">2 (NK)</text>
+        </svg>
+
+        <div class="action-row">
+          <button class="coil-btn" id="btn-coil" onclick="toggleCoil()" data-i18n="btnCoilOn">Röle Bobinine Enerji Ver (ON)</button>
+          <button class="disc-btn active" id="btn-disc" onclick="toggleDisc()" data-i18n="btnDiscOn">Plastik Pul: TAKILI</button>
+        </div>
+
+        <div class="contacts-grid">
+          <div class="c-card">
+            <span>1 — NA (NO)</span>
+            <span class="st-pill open" id="st-no">AÇIK</span>
+          </div>
+          <div class="c-card">
+            <span>2 — NK (NC)</span>
+            <span class="st-pill closed" id="st-nc">KAPALI</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box" id="sim-feedback"></div>
+    </section>
+
+    <!-- SAĞ PANEL: RÖLE SEÇİM KONTROLÜ VE ÖZELLİKLER -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="rightTitle">Röle Seçimi ve Teknik Özellikler</h2>
+        <span class="badge">1.1.7.3 – 1.1.7.4</span>
+      </div>
+
+      <div class="check-card">
+        <h3 data-i18n="chkTitle">Devreye Göre Röle Uygunluk Kontrolü (1.1.7.4)</h3>
+        <div class="grid-2">
+          <div>
+            <label data-i18n="lblDevVolt">Kumanda Devre Gerilimi:</label>
+            <select id="sel-dev-v" onchange="checkRelay()">
+              <option value="12">12 V</option>
+              <option value="24" selected>24 V</option>
+              <option value="220">220 V</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="lblCoilVolt">Seçilen Röle Bobin Gerilimi:</label>
+            <select id="sel-coil-v" onchange="checkRelay()">
+              <option value="3">3 V</option>
+              <option value="6">6 V</option>
+              <option value="12">12 V</option>
+              <option value="24" selected>24 V</option>
+              <option value="220">220 V</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="lblLoadCurr">Kontaktan Geçen Akım (A):</label>
+            <input type="number" id="inp-curr" value="3" min="0.1" step="0.5" oninput="checkRelay()" />
+          </div>
+          <div>
+            <label data-i18n="lblMaxCurr">Kontak Anma Akımı (A):</label>
+            <input type="number" id="inp-max-curr" value="5" min="0.5" step="0.5" oninput="checkRelay()" />
+          </div>
+        </div>
+        <div class="check-result" id="chk-out"></div>
+      </div>
+
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th data-i18n="thAspect">Özellik</th>
+            <th data-i18n="thDesc">Röle Yapısı ve Kullanım Esasları</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong data-i18n="rStruct">Üç Ana Kısım</strong></td>
+            <td data-i18n="rStructD">Elektromıknatıs, palet ve kontaklar. Küçük güçlü elektromanyetik anahtarlara röle denir.</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="rCore">Nüve ve Titreşim/Yapışma</strong></td>
+            <td data-i18n="rCoreD">DC rölelerde yumuşak demir nüve ve yapışmayı önleyen plastik pul; AC rölelerde sac paket nüve ve titreşimi önleyen bakır halka bulunur.</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="rContacts">Kontak Malzemeleri</strong></td>
+            <td data-i18n="rContactsD">Gümüş, tungsten, paladyum ve alaşımları kullanılır; birden fazla sargı farklı gerilimlerde çalışmayı sağlar.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footerNote">MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.1.7 Röleler</span>
+  </footer>
+
+  <script>
+    let lang = localStorage.getItem('panelSimLang') || 'tr';
+    let relayType = 'dc';
+    let coilOn = false;
+    let discOn = true;
+
+    const i18n = {
+      tr: {
+        backBtn: '← Ana Sayfa',
+        pageTitle: 'Röleler (Control Relays)',
+        simTitle: 'Röle Yapısı ve Çalışması (Şekil 1.19)',
+        mDc: 'DC Röle (Yumuşak Demir + Plastik Pul)',
+        mAc: 'AC Röle (Sac Paket + Bakır Halka)',
+        btnCoilOn: 'Röle Bobinine Enerji Ver (ON)',
+        btnCoilOff: 'Röle Bobin Enerjisini Kes (OFF)',
+        btnDiscOn: 'Plastik Pul: TAKILI',
+        btnDiscOff: 'Plastik Pul: YOK',
+        btnRingOn: 'Bakır Halka: TAKILI',
+        btnRingOff: 'Bakır Halka: YOK',
+        rightTitle: 'Röle Seçimi ve Teknik Özellikler',
+        chkTitle: 'Devreye Göre Röle Uygunluk Kontrolü (1.1.7.4)',
+        lblDevVolt: 'Kumanda Devre Gerilimi:',
+        lblCoilVolt: 'Seçilen Röle Bobin Gerilimi:',
+        lblLoadCurr: 'Kontaktan Geçen Akım (A):',
+        lblMaxCurr: 'Kontak Anma Akımı (A):',
+        thAspect: 'Özellik',
+        thDesc: 'Röle Yapısı ve Kullanım Esasları',
+        rStruct: 'Üç Ana Kısım',
+        rStructD: 'Elektromıknatıs, palet ve kontaklar. Küçük güçlü elektromanyetik anahtarlara röle denir.',
+        rCore: 'Nüve ve Titreşim/Yapışma',
+        rCoreD: 'DC rölelerde yumuşak demir nüve ve yapışmayı önleyen plastik pul; AC rölelerde sac paket nüve ve titreşimi önleyen bakır halka bulunur.',
+        rContacts: 'Kontak Malzemeleri',
+        rContactsD: 'Gümüş, tungsten, paladyum ve alaşımları kullanılır; birden fazla sargı farklı gerilimlerde çalışmayı sağlar.',
+        footerNote: 'MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.1.7 Röleler',
+        bOff: 'ENERJİSİZ',
+        bPulled: 'RÖLE ÇEKİLİ',
+        bHum: 'AC TİTREŞİM UYARISI!',
+        bStick: 'PLASTİK PUL YOK — YAPIŞMA RİSKİ!',
+        closedTxt: 'KAPALI',
+        openTxt: 'AÇIK',
+        svgCoil: 'BOBİN',
+        svgPul: 'PLASTİK PUL',
+        svgHalka: 'BAKIR HALKA',
+        svgPallet: 'PALET',
+        msgOff: '<strong>Normal Durum:</strong> Palet yay veya yer çekimi nedeniyle nüveden uzaktadır. 1 (NA) açık, 2 (NK) kapalıdır.',
+        msgPulled: '<strong>Çekili Durum:</strong> Bobin enerjilendi; palet demir nüveye çekildi, 1 (NA) kontağı kapandı ve 2 (NK) kontağı açıldı.',
+        msgHum: '<strong>AC Titreşim Uyarısı:</strong> Sac paket nüvede bakır halka olmadığında alternatif akım sıfır geçişlerinde röle titreşim yapabilir.',
+        msgStick: '<strong>Artık Mıknatıslık Uyarısı:</strong> DC rölede nüve ucundaki plastik pul bulunmadığında enerji kesilse dahi palet nüveye yapışık kalabilir.'
+      },
+      en: {
+        backBtn: '← Home Portal',
+        pageTitle: 'Control Relays (Röleler)',
+        simTitle: 'Relay Structure & Operation (Fig. 1.19)',
+        mDc: 'DC Relay (Soft Iron + Plastic Disc)',
+        mAc: 'AC Relay (Laminated Core + Shading Ring)',
+        btnCoilOn: 'Energize Relay Coil (ON)',
+        btnCoilOff: 'De-energize Relay Coil (OFF)',
+        btnDiscOn: 'Plastic Disc: INSTALLED',
+        btnDiscOff: 'Plastic Disc: MISSING',
+        btnRingOn: 'Shading Ring: INSTALLED',
+        btnRingOff: 'Shading Ring: MISSING',
+        rightTitle: 'Relay Selection & Technical Specs',
+        chkTitle: 'Relay Suitability Check for Circuit (1.1.7.4)',
+        lblDevVolt: 'Control Circuit Voltage:',
+        lblCoilVolt: 'Selected Relay Coil Voltage:',
+        lblLoadCurr: 'Contact Load Current (A):',
+        lblMaxCurr: 'Contact Rated Current (A):',
+        thAspect: 'Aspect',
+        thDesc: 'Relay Construction & Selection Notes',
+        rStruct: 'Three Main Parts',
+        rStructD: 'Electromagnet, pallet, and contacts. Small-power electromagnetic switches are defined as relays.',
+        rCore: 'Core, Hum & Sticking',
+        rCoreD: 'DC relays use soft iron with a plastic disc to prevent sticking; AC relays use laminated steel with a copper shading ring to prevent hum.',
+        rContacts: 'Contact Alloys',
+        rContactsD: 'Silver, tungsten, palladium, and their alloys are used; multiple windings allow operation at different voltages.',
+        footerNote: 'MEGEP "Preparing the Panel for Assembly" (522EE0068) • Section 1.1.7 Control Relays',
+        bOff: 'DE-ENERGIZED',
+        bPulled: 'RELAY PULLED IN',
+        bHum: 'AC HUM / CHATTER WARNING!',
+        bStick: 'NO PLASTIC DISC — STICKING RISK!',
+        closedTxt: 'CLOSED',
+        openTxt: 'OPEN',
+        svgCoil: 'COIL',
+        svgPul: 'PLASTIC DISC',
+        svgHalka: 'SHADING RING',
+        svgPallet: 'PALLET',
+        msgOff: '<strong>Normal State:</strong> Spring or gravity holds the pallet away from the core. 1 (NO) is open and 2 (NC) is closed.',
+        msgPulled: '<strong>Energized State:</strong> The coil is energized; the pallet is pulled to the core, closing 1 (NO) and opening 2 (NC).',
+        msgHum: '<strong>AC Hum Warning:</strong> Without a copper shading ring on a laminated core, alternating flux can cause mechanical vibration.',
+        msgStick: '<strong>Residual Magnetism Warning:</strong> Without the plastic disc on the DC core tip, the pallet can stick to the core even after power is cut.'
+      }
+    };
+
+    function setRelayType(t) {
+      relayType = t;
+      coilOn = false;
+      discOn = true;
+      document.getElementById('m-dc').classList.toggle('active', t === 'dc');
+      document.getElementById('m-ac').classList.toggle('active', t === 'ac');
+      updateSim();
+    }
+
+    function toggleCoil() {
+      coilOn = !coilOn;
+      updateSim();
+    }
+
+    function toggleDisc() {
+      discOn = !discOn;
+      updateSim();
+    }
+
+    function updateSim() {
+      const t = i18n[lang];
+      const cBtn = document.getElementById('btn-coil');
+      cBtn.textContent = coilOn ? t.btnCoilOff : t.btnCoilOn;
+      cBtn.classList.toggle('on', coilOn);
+
+      const dBtn = document.getElementById('btn-disc');
+      dBtn.classList.toggle('active', discOn);
+      if (relayType === 'dc') {
+        dBtn.textContent = discOn ? t.btnDiscOn : t.btnDiscOff;
+        document.getElementById('svg-disc-lbl').textContent = t.svgPul;
+      } else {
+        dBtn.textContent = discOn ? t.btnRingOn : t.btnRingOff;
+        document.getElementById('svg-disc-lbl').textContent = t.svgHalka;
+      }
+
+      document.getElementById('anti-disc').setAttribute('opacity', discOn ? '1' : '0.12');
+      document.getElementById('svg-coil-lbl').textContent = t.svgCoil;
+      document.getElementById('svg-pallet-lbl').textContent = t.svgPallet;
+
+      const acHum = coilOn && relayType === 'ac' && !discOn;
+      const dcStuck = !coilOn && relayType === 'dc' && !discOn;
+      const pulled = coilOn || dcStuck;
+
+      document.getElementById('relay-pallet').setAttribute('transform', pulled ? 'rotate(-11 232 62)' : 'rotate(0 232 62)');
+
+      const bridge = document.getElementById('relay-bridge');
+      if (pulled) {
+        bridge.setAttribute('x2', '226');
+        bridge.setAttribute('stroke', '#4ade80');
+      } else {
+        bridge.setAttribute('x2', '278');
+        bridge.setAttribute('stroke', '#4ade80');
+      }
+
+      const stNo = document.getElementById('st-no');
+      const stNc = document.getElementById('st-nc');
+      stNo.textContent = pulled ? t.closedTxt : t.openTxt;
+      stNo.className = 'st-pill ' + (pulled ? 'closed' : 'open');
+      stNc.textContent = pulled ? t.openTxt : t.closedTxt;
+      stNc.className = 'st-pill ' + (pulled ? 'open' : 'closed');
+
+      const badge = document.getElementById('relay-badge');
+      const fb = document.getElementById('sim-feedback');
+
+      if (acHum) {
+        badge.textContent = t.bHum;
+        fb.className = 'info-box warn';
+        fb.innerHTML = t.msgHum;
+      } else if (dcStuck) {
+        badge.textContent = t.bStick;
+        fb.className = 'info-box warn';
+        fb.innerHTML = t.msgStick;
+      } else if (coilOn) {
+        badge.textContent = t.bPulled;
+        fb.className = 'info-box';
+        fb.innerHTML = t.msgPulled;
+      } else {
+        badge.textContent = t.bOff;
+        fb.className = 'info-box';
+        fb.innerHTML = t.msgOff;
+      }
+    }
+
+    function checkRelay() {
+      const devV = parseFloat(document.getElementById('sel-dev-v').value);
+      const coilV = parseFloat(document.getElementById('sel-coil-v').value);
+      const loadI = parseFloat(document.getElementById('inp-curr').value) || 0;
+      const maxI = parseFloat(document.getElementById('inp-max-curr').value) || 0;
+
+      const voltOk = Math.abs(devV - coilV) <= devV * 0.1;
+      const currOk = loadI <= maxI;
+
+      const out = document.getElementById('chk-out');
+      if (lang === 'tr') {
+        if (voltOk && currOk) {
+          out.innerHTML = `<span style="color:#4ade80; font-weight:800;">✓ UYGUN RÖLE SEÇİMİ:</span> Bobin gerilimi (${coilV}V) devreyle uyumlu ve kontak akımı (${loadI}A ≤ ${maxI}A) sınırlar içinde.`;
+        } else {
+          let issues = [];
+          if (!voltOk) issues.push(`Bobin gerilimi (${coilV}V) devre gerilimi (${devV}V) ile uyuşmuyor.`);
+          if (!currOk) issues.push(`Kontak akımı (${loadI}A) kontak anma değerini (${maxI}A) aşıyor.`);
+          out.innerHTML = `<span style="color:#fca5a5; font-weight:800;">⚠ UYUMSUZLUK:</span> ${issues.join(' ')}`;
+        }
+      } else {
+        if (voltOk && currOk) {
+          out.innerHTML = `<span style="color:#4ade80; font-weight:800;">✓ SUITABLE RELAY:</span> Coil voltage (${coilV}V) matches circuit and contact current (${loadI}A ≤ ${maxI}A) is within rating.`;
+        } else {
+          let issues = [];
+          if (!voltOk) issues.push(`Coil voltage (${coilV}V) does not match circuit voltage (${devV}V).`);
+          if (!currOk) issues.push(`Load current (${loadI}A) exceeds contact rating (${maxI}A).`);
+          out.innerHTML = `<span style="color:#fca5a5; font-weight:800;">⚠ MISMATCH:</span> ${issues.join(' ')}`;
+        }
+      }
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      localStorage.setItem('panelSimLang', lang);
+      document.documentElement.lang = lang;
+      document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      const t = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      document.getElementById('svg-coil-lbl').textContent = t.svgCoil;
+      document.getElementById('svg-pallet-lbl').textContent = t.svgPallet;
+      checkRelay();
+      updateSim();
+    }
+
+    setLang(lang);
+  </script>
+</body>
+</html>

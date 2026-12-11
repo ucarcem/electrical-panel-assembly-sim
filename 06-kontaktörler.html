@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1.1.6 Kontaktörler | Contactors Simulator (TR / EN)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .back-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .back-btn:hover { background: rgba(56, 189, 248, 0.2); }
+    .title-group span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .title-group h1 { font-size: 1.08rem; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.2rem;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent); color: #0f172a; }
+    main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 940px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+      gap: 0.5rem;
+    }
+    .panel-header h2 { font-size: 1.05rem; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .mode-bar {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+    .m-btn {
+      flex: 1;
+      min-width: 140px;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 0.75rem;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .m-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+    .stage-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .action-row {
+      display: flex;
+      gap: 0.75rem;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+    .coil-btn {
+      flex: 1;
+      min-width: 180px;
+      padding: 0.75rem 1.1rem;
+      border-radius: 10px;
+      border: 2px solid var(--success);
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .coil-btn.on {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+    .ring-btn {
+      padding: 0.75rem 0.95rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--warning);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fde68a;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .ring-btn.active {
+      background: rgba(245, 158, 11, 0.25);
+      border-color: #fbbf24;
+    }
+    .contacts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      width: 100%;
+    }
+    .c-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+    .st-pill {
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+    .closed { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .open { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .info-box {
+      background: #0b1220;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    .info-box.warn { border-left-color: var(--warning); background: rgba(245, 158, 11, 0.08); }
+    .calc-card {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+    }
+    .calc-card h3 { font-size: 0.94rem; color: var(--accent); }
+    .calc-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+    input, select {
+      width: 100%;
+      margin-top: 0.25rem;
+      background: #162032;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.86rem;
+    }
+    .calc-res {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+      color: #e2e8f0;
+      font-size: 0.83rem;
+      line-height: 1.5;
+    }
+    .cat-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      background: #0b1220;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .cat-table th, .cat-table td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.6rem;
+      text-align: left;
+    }
+    .cat-table th { background: #162032; color: var(--accent); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: #0b1120;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="nav-left">
+        <a href="index.html" class="back-btn" data-i18n="backBtn">← Ana Sayfa</a>
+        <div class="title-group">
+          <span>MEGEP 522EE0068 • 1.1.6</span>
+          <h1 data-i18n="pageTitle">Kontaktörler (Contactors)</h1>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SOL PANEL: YAPISI VE ÇALIŞMASI -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="simTitle">Elektromıknatıs, Palet ve Kontak Çalışması</h2>
+        <span class="badge" id="coil-badge">BOBİN ENERJİSİZ</span>
+      </div>
+
+      <div class="mode-bar">
+        <button class="m-btn active" id="m-ac" onclick="setSupply('ac')" data-i18n="mAc">AC Kontaktör (Silisyum Sac + Bakır Halka)</button>
+        <button class="m-btn" id="m-dc" onclick="setSupply('dc')" data-i18n="mDc">DC Kontaktör (Yumuşak Demir + Anti-Manyetik)</button>
+      </div>
+
+      <div class="stage-box">
+        <svg viewBox="0 0 430 215" style="width:100%; max-width:430px; height:auto;" aria-label="Contactor Core, Shading Ring and Pallet">
+          <!-- Üst Sabit E-Nüve ve Bobin -->
+          <path d="M 85,35 L 335,35 L 335,105 L 305,105 L 305,62 L 222,62 L 222,105 L 198,105 L 198,62 L 115,62 L 115,105 L 85,105 Z"
+                fill="#15803d" stroke="#4ade80" stroke-width="2" />
+          <!-- Bobin Sargısı (Orta Bacak) -->
+          <rect x="190" y="68" width="40" height="32" rx="3" fill="#ea580c" stroke="#fdba74" stroke-width="1.5" />
+          <text x="210" y="88" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">BOBİN</text>
+
+          <!-- AC Bakır Kısa Devre Halkası / DC Anti-Manyetik Pul -->
+          <rect id="shading-ring-l" x="85" y="96" width="30" height="8" rx="1" fill="#f59e0b" />
+          <rect id="shading-ring-r" x="305" y="96" width="30" height="8" rx="1" fill="#f59e0b" />
+          <text x="342" y="103" fill="#fde68a" font-size="9" font-weight="700" id="svg-ring-lbl">BAKIR HALKA</text>
+
+          <!-- Hareketli Palet Grubu -->
+          <g id="pallet-group" transform="translate(0, 0)" style="transition: transform 0.16s ease-out;">
+            <!-- Palet Çubuğu -->
+            <rect x="85" y="122" width="250" height="16" rx="4" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.5" />
+            <text x="210" y="134" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800" id="svg-pallet-lbl">PALET</text>
+
+            <!-- Sol Kontak (NO) -->
+            <circle cx="115" cy="108" r="5" fill="#94a3b8" id="c-no-top" />
+            <circle cx="115" cy="148" r="5" fill="#4ade80" />
+            <line id="arm-no" x1="115" y1="148" x2="100" y2="116" stroke="#f87171" stroke-width="3.5" stroke-linecap="round" />
+            <text x="132" y="153" fill="#cbd5e1" font-size="9" font-weight="700">NO</text>
+
+            <!-- Sağ Kontak (NC) -->
+            <circle cx="305" cy="108" r="5" fill="#4ade80" />
+            <circle cx="305" cy="148" r="5" fill="#4ade80" />
+            <line id="arm-nc" x1="305" y1="148" x2="305" y2="108" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round" />
+            <text x="320" y="153" fill="#cbd5e1" font-size="9" font-weight="700">NC</text>
+          </g>
+
+          <!-- Yay / Geri Dönüş Göstergesi -->
+          <text x="210" y="178" text-anchor="middle" fill="#94a3b8" font-size="10" id="svg-spring-txt">Enerji kesilince yay/yer çekimi paleti geri çeker</text>
+        </svg>
+
+        <div class="action-row">
+          <button class="coil-btn" id="btn-coil" onclick="toggleCoil()" data-i18n="btnCoilOn">Bobine Gerilim Uygula (ON)</button>
+          <button class="ring-btn active" id="btn-ring" onclick="toggleRing()" data-i18n="btnRingOn">Bakır Halka: TAKILI</button>
+        </div>
+
+        <div class="contacts-grid">
+          <div class="c-card">
+            <span data-i18n="cNoLbl">Güç / Yardımcı NO</span>
+            <span class="st-pill open" id="st-no">AÇIK</span>
+          </div>
+          <div class="c-card">
+            <span data-i18n="cNcLbl">Yardımcı NC</span>
+            <span class="st-pill closed" id="st-nc">KAPALI</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-box" id="sim-feedback"></div>
+    </section>
+
+    <!-- SAĞ PANEL: AC-3 SEÇİM HESABI VE KULLANIM SINIFLARI -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="rightTitle">AC-3 Kapama/Kesme & Yıldız-Üçgen Seçimi</h2>
+        <span class="badge">IEC 60947-4</span>
+      </div>
+
+      <div class="calc-card">
+        <h3 data-i18n="calcTitle">Motor Kontaktörü Kapasite Hesabı (1.1.6.6)</h3>
+        <div class="calc-inputs">
+          <div>
+            <label style="font-size:0.78rem; color:var(--muted);" data-i18n="lblIe">Motor İşletme Akımı Ie (A):</label>
+            <input type="number" id="inp-ie" value="16" min="1" step="0.5" oninput="calcContactor()" />
+          </div>
+          <div>
+            <label style="font-size:0.78rem; color:var(--muted);" data-i18n="lblStartType">Yol Verme Şekli:</label>
+            <select id="sel-start" onchange="calcContactor()">
+              <option value="direct" data-i18n="optDirect">Doğrudan Yol Verme (AC-3)</option>
+              <option value="stardelta" data-i18n="optSd">Yıldız – Üçgen Yol Verme (0.58 × Ie)</option>
+            </select>
+          </div>
+        </div>
+        <div class="calc-res" id="calc-out"></div>
+      </div>
+
+      <table class="cat-table">
+        <thead>
+          <tr>
+            <th data-i18n="thCat">Kategori</th>
+            <th data-i18n="thApp">Kullanım Yeri (Tablo 1.7)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>AC-1</strong></td>
+            <td data-i18n="cAc1">Endüktif olmayan veya az endüktif yükler, direnç ocakları.</td>
+          </tr>
+          <tr>
+            <td><strong>AC-2</strong></td>
+            <td data-i18n="cAc2">Bilezikli asenkron motorlar; yol verme ve durdurma.</td>
+          </tr>
+          <tr>
+            <td><strong>AC-3</strong></td>
+            <td data-i18n="cAc3">Sincap kafesli motorlar; yol verme ve çalışırken durdurma (Kapama = 10×Ie, Kesme = 8×Ie).</td>
+          </tr>
+          <tr>
+            <td><strong>AC-4</strong></td>
+            <td data-i18n="cAc4">Sincap kafesli motorlar; yol verme, yön değiştirme ve adımlı (jog) çalışma.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footerNote">MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.1.6 Kontaktörler</span>
+  </footer>
+
+  <script>
+    let lang = localStorage.getItem('panelSimLang') || 'tr';
+    let supply = 'ac';
+    let coilOn = false;
+    let ringPresent = true;
+
+    const i18n = {
+      tr: {
+        backBtn: '← Ana Sayfa',
+        pageTitle: 'Kontaktörler (Contactors)',
+        simTitle: 'Elektromıknatıs, Palet ve Kontak Çalışması',
+        mAc: 'AC Kontaktör (Silisyum Sac + Bakır Halka)',
+        mDc: 'DC Kontaktör (Yumuşak Demir + Anti-Manyetik)',
+        btnCoilOn: 'Bobine Gerilim Uygula (ON)',
+        btnCoilOff: 'Bobin Gerilimini Kes (OFF)',
+        btnRingOn: 'Bakır Halka: TAKILI',
+        btnRingOff: 'Bakır Halka: SÖKÜLDÜ',
+        btnAntiOn: 'Anti-Manyetik Pul: TAKILI',
+        btnAntiOff: 'Anti-Manyetik Pul: SÖKÜLDÜ',
+        cNoLbl: 'Güç / Yardımcı NO',
+        cNcLbl: 'Yardımcı NC',
+        rightTitle: 'AC-3 Kapama/Kesme & Yıldız-Üçgen Seçimi',
+        calcTitle: 'Motor Kontaktörü Kapasite Hesabı (1.1.6.6)',
+        lblIe: 'Motor İşletme Akımı Ie (A):',
+        lblStartType: 'Yol Verme Şekli:',
+        optDirect: 'Doğrudan Yol Verme (AC-3)',
+        optSd: 'Yıldız – Üçgen Yol Verme (0.58 × Ie)',
+        thCat: 'Kategori',
+        thApp: 'Kullanım Yeri (Tablo 1.7)',
+        cAc1: 'Endüktif olmayan veya az endüktif yükler, direnç ocakları.',
+        cAc2: 'Bilezikli asenkron motorlar; yol verme ve durdurma.',
+        cAc3: 'Sincap kafesli motorlar; yol verme ve çalışırken durdurma (Kapama = 10×Ie, Kesme = 8×Ie).',
+        cAc4: 'Sincap kafesli motorlar; yol verme, yön değiştirme ve adımlı (jog) çalışma.',
+        footerNote: 'MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.1.6 Kontaktörler',
+        bOff: 'BOBİN ENERJİSİZ',
+        bOn: 'BOBİN ÇEKİLİ (KONTAKLAR İŞLEMDE)',
+        bHum: 'AC TİTREŞİM / VIZILDAMA UYARISI!',
+        bStick: 'ARTIK MANYETİZM YAPIŞMA UYARISI!',
+        closedTxt: 'KAPALI',
+        openTxt: 'AÇIK',
+        svgRingAc: 'BAKIR HALKA',
+        svgRingDc: 'ANTİ-MANYETİK',
+        svgPallet: 'PALET',
+        svgSpring: 'Enerji kesilince yay/yer çekimi paleti geri çeker',
+        msgOff: '<strong>Enerjisiz Durum:</strong> Bobin enerjisizdir; palet yay/yer çekimi etkisiyle nüveden uzaktadır. NO kontak açık, NC kontak kapalıdır.',
+        msgOn: '<strong>Çekili Durum:</strong> Elektromıknatıs paleti kendine çekti; NO kontak kapandı ve NC kontak açıldı.',
+        msgHum: '<strong>50 Hz Alternatif Akım Uyarısı:</strong> AC bobinde manyetik alan saniyede 100 kez sıfırdan geçer. Bakır kısa devre halkası olmadan palet titreşim/vızıldama yapabilir.',
+        msgStick: '<strong>Artık Mıknatıslık Uyarısı:</strong> DC nüvede anti-manyetik pul olmadığında enerji kesilse dahi artık mıknatıslık nedeniyle palet çekili kalabilir.'
+      },
+      en: {
+        backBtn: '← Home Portal',
+        pageTitle: 'Contactors (Kontaktörler)',
+        simTitle: 'Electromagnet, Pallet & Contact Operation',
+        mAc: 'AC Contactor (Silicon Steel + Shading Ring)',
+        mDc: 'DC Contactor (Soft Iron + Anti-Magnetic Shim)',
+        btnCoilOn: 'Energize Coil (ON)',
+        btnCoilOff: 'De-energize Coil (OFF)',
+        btnRingOn: 'Shading Ring: INSTALLED',
+        btnRingOff: 'Shading Ring: REMOVED',
+        btnAntiOn: 'Anti-Magnetic Shim: INSTALLED',
+        btnAntiOff: 'Anti-Magnetic Shim: REMOVED',
+        cNoLbl: 'Main / Aux NO',
+        cNcLbl: 'Aux NC',
+        rightTitle: 'AC-3 Making/Breaking & Star-Delta Sizing',
+        calcTitle: 'Motor Contactor Capacity Calculator (1.1.6.6)',
+        lblIe: 'Motor Rated Current Ie (A):',
+        lblStartType: 'Starting Method:',
+        optDirect: 'Direct-On-Line (AC-3)',
+        optSd: 'Star – Delta Starting (0.58 × Ie)',
+        thCat: 'Category',
+        thApp: 'Typical Duty (Table 1.7)',
+        cAc1: 'Non-inductive or slightly inductive loads, resistance furnaces.',
+        cAc2: 'Slip-ring induction motors; starting and stopping.',
+        cAc3: 'Squirrel-cage motors; starting and switching off while running (Make = 10×Ie, Break = 8×Ie).',
+        cAc4: 'Squirrel-cage motors; starting, reversing, and inching/jogging.',
+        footerNote: 'MEGEP "Preparing the Panel for Assembly" (522EE0068) • Section 1.1.6 Contactors',
+        bOff: 'COIL DE-ENERGIZED',
+        bOn: 'COIL PULLED IN (CONTACTS SWITCHED)',
+        bHum: 'AC HUM / CHATTER WARNING!',
+        bStick: 'RESIDUAL MAGNETISM STICKING WARNING!',
+        closedTxt: 'CLOSED',
+        openTxt: 'OPEN',
+        svgRingAc: 'SHADING RING',
+        svgRingDc: 'ANTI-MAGNETIC',
+        svgPallet: 'PALLET',
+        svgSpring: 'Spring / gravity returns pallet when de-energized',
+        msgOff: '<strong>De-energized State:</strong> Coil has no voltage; spring/gravity holds the pallet away. NO is open and NC is closed.',
+        msgOn: '<strong>Energized State:</strong> The electromagnet pulled the pallet in; NO closed and NC opened.',
+        msgHum: '<strong>50 Hz AC Chatter Warning:</strong> AC flux crosses zero 100 times per second. Without the copper shading ring, the pallet may chatter.',
+        msgStick: '<strong>Residual Magnetism Warning:</strong> Without an anti-magnetic shim on a DC core, residual magnetism can hold the pallet after power is cut.'
+      }
+    };
+
+    function setSupply(s) {
+      supply = s;
+      coilOn = false;
+      ringPresent = true;
+      document.getElementById('m-ac').classList.toggle('active', s === 'ac');
+      document.getElementById('m-dc').classList.toggle('active', s === 'dc');
+      updateSim();
+    }
+
+    function toggleCoil() {
+      coilOn = !coilOn;
+      updateSim();
+    }
+
+    function toggleRing() {
+      ringPresent = !ringPresent;
+      updateSim();
+    }
+
+    function updateSim() {
+      const t = i18n[lang];
+      const cBtn = document.getElementById('btn-coil');
+      cBtn.textContent = coilOn ? t.btnCoilOff : t.btnCoilOn;
+      cBtn.classList.toggle('on', coilOn);
+
+      const rBtn = document.getElementById('btn-ring');
+      rBtn.classList.toggle('active', ringPresent);
+      if (supply === 'ac') {
+        rBtn.textContent = ringPresent ? t.btnRingOn : t.btnRingOff;
+        document.getElementById('svg-ring-lbl').textContent = t.svgRingAc;
+      } else {
+        rBtn.textContent = ringPresent ? t.btnAntiOn : t.btnAntiOff;
+        document.getElementById('svg-ring-lbl').textContent = t.svgRingDc;
+      }
+
+      document.getElementById('shading-ring-l').setAttribute('opacity', ringPresent ? '1' : '0.15');
+      document.getElementById('shading-ring-r').setAttribute('opacity', ringPresent ? '1' : '0.15');
+      document.getElementById('svg-pallet-lbl').textContent = t.svgPallet;
+      document.getElementById('svg-spring-txt').textContent = t.svgSpring;
+
+      const acChatter = coilOn && supply === 'ac' && !ringPresent;
+      const dcStuck = !coilOn && supply === 'dc' && !ringPresent;
+      const engaged = coilOn || dcStuck;
+
+      document.getElementById('pallet-group').setAttribute('transform', engaged ? 'translate(0, -18)' : 'translate(0, 0)');
+
+      const armNo = document.getElementById('arm-no');
+      const armNc = document.getElementById('arm-nc');
+      if (engaged) {
+        armNo.setAttribute('x2', '115');
+        armNo.setAttribute('y2', '108');
+        armNo.setAttribute('stroke', '#4ade80');
+
+        armNc.setAttribute('x2', '290');
+        armNc.setAttribute('y2', '115');
+        armNc.setAttribute('stroke', '#f87171');
+      } else {
+        armNo.setAttribute('x2', '100');
+        armNo.setAttribute('y2', '116');
+        armNo.setAttribute('stroke', '#f87171');
+
+        armNc.setAttribute('x2', '305');
+        armNc.setAttribute('y2', '108');
+        armNc.setAttribute('stroke', '#4ade80');
+      }
+
+      const stNo = document.getElementById('st-no');
+      const stNc = document.getElementById('st-nc');
+      stNo.textContent = engaged ? t.closedTxt : t.openTxt;
+      stNo.className = 'st-pill ' + (engaged ? 'closed' : 'open');
+      stNc.textContent = engaged ? t.openTxt : t.closedTxt;
+      stNc.className = 'st-pill ' + (engaged ? 'open' : 'closed');
+
+      const badge = document.getElementById('coil-badge');
+      const fb = document.getElementById('sim-feedback');
+
+      if (acChatter) {
+        badge.textContent = t.bHum;
+        fb.className = 'info-box warn';
+        fb.innerHTML = t.msgHum;
+      } else if (dcStuck) {
+        badge.textContent = t.bStick;
+        fb.className = 'info-box warn';
+        fb.innerHTML = t.msgStick;
+      } else if (coilOn) {
+        badge.textContent = t.bOn;
+        fb.className = 'info-box';
+        fb.innerHTML = t.msgOn;
+      } else {
+        badge.textContent = t.bOff;
+        fb.className = 'info-box';
+        fb.innerHTML = t.msgOff;
+      }
+    }
+
+    function calcContactor() {
+      const ie = parseFloat(document.getElementById('inp-ie').value) || 0;
+      const type = document.getElementById('sel-start').value;
+      const makeCap = (ie * 10).toFixed(1);
+      const breakCap = (ie * 8).toFixed(1);
+      const phaseCurr = (ie * 0.58).toFixed(2);
+
+      if (lang === 'tr') {
+        let html = `<strong>AC-3 Kapama Kapasitesi (10 × Ie):</strong> ${makeCap} A &nbsp;|&nbsp; <strong>Kesme Kapasitesi (8 × Ie):</strong> ${breakCap} A<br>`;
+        if (type === 'stardelta') {
+          html += `<strong>Yıldız-Üçgen Hat/Sargı Akımı (0,58 × Ie):</strong> ~${phaseCurr} A (Yıldız kontaktörü yaklaşık 1/3 akım taşır).`;
+        } else {
+          html += `<strong>Doğrudan Yol Verme:</strong> Ana kontaktör en az ${ie.toFixed(1)} A anma işletme akımına (AC-3) uygun seçilmelidir.`;
+        }
+        document.getElementById('calc-out').innerHTML = html;
+      } else {
+        let html = `<strong>AC-3 Making Capacity (10 × Ie):</strong> ${makeCap} A &nbsp;|&nbsp; <strong>Breaking Capacity (8 × Ie):</strong> ${breakCap} A<br>`;
+        if (type === 'stardelta') {
+          html += `<strong>Star-Delta Winding Current (0.58 × Ie):</strong> ~${phaseCurr} A (Star contactor carries ~1/3 current).`;
+        } else {
+          html += `<strong>Direct-On-Line:</strong> Select main contactor rated for at least ${ie.toFixed(1)} A (AC-3).`;
+        }
+        document.getElementById('calc-out').innerHTML = html;
+      }
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      localStorage.setItem('panelSimLang', lang);
+      document.documentElement.lang = lang;
+      document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      const t = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      calcContactor();
+      updateSim();
+    }
+
+    setLang(lang);
+  </script>
+</body>
+</html>
