@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1.2.1 Aşırı Akım Röleleri | Overcurrent Relays Simulator (TR / EN)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .back-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .back-btn:hover { background: rgba(56, 189, 248, 0.2); }
+    .title-group span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .title-group h1 { font-size: 1.08rem; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.2rem;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent); color: #0f172a; }
+    main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 940px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+      gap: 0.5rem;
+    }
+    .panel-header h2 { font-size: 1.05rem; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .type-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+    @media (max-width: 520px) {
+      .type-row { grid-template-columns: 1fr; }
+    }
+    .t-btn {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 0.58rem 0.65rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .t-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+    .sim-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .slider-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    @media (max-width: 520px) {
+      .slider-grid { grid-template-columns: 1fr; }
+    }
+    .s-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.82rem;
+    }
+    .s-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .therm-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+    }
+    .therm-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .therm-track {
+      height: 13px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .therm-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444);
+      transition: width 0.1s linear;
+    }
+    .action-row {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+    .act-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 0.68rem 0.9rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .act-btn.warn {
+      border-color: var(--warning);
+      background: rgba(245, 158, 11, 0.15);
+      color: #fde68a;
+    }
+    .act-btn.reset {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+    }
+    .status-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+    .st-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+    .pill {
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+    .ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .tripped { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .feedback {
+      background: #0b1220;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    .feedback.warn { border-left-color: var(--warning); background: rgba(245, 158, 11, 0.08); }
+    .feedback.err { border-left-color: var(--danger); background: rgba(239, 68, 68, 0.12); }
+    .info-card {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .info-card h3 { font-size: 0.94rem; color: var(--accent); }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      background: #0b1220;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .spec-table th, .spec-table td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.6rem;
+      text-align: left;
+    }
+    .spec-table th { background: #162032; color: var(--accent); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: #0b1120;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="nav-left">
+        <a href="index.html" class="back-btn" data-i18n="backBtn">← Ana Sayfa</a>
+        <div class="title-group">
+          <span>MEGEP 522EE0068 • 1.2.1</span>
+          <h1 data-i18n="pageTitle">Aşırı Akım Röleleri (Overcurrent Relays)</h1>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SOL PANEL: AŞIRI AKIM RÖLESİ SİMÜLATÖRÜ -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="simTitle">Termik / Manyetik / Elektronik Koruma Deneyi</h2>
+        <span class="badge" id="relay-badge">NORMAL ÇALIŞMA</span>
+      </div>
+
+      <div class="type-row">
+        <button class="t-btn active" id="t-thermal" onclick="setRelayKind('thermal')" data-i18n="tThermal">Termik Aşırı Akım</button>
+        <button class="t-btn" id="t-magnetic" onclick="setRelayKind('magnetic')" data-i18n="tMagnetic">Manyetik Aşırı Akım</button>
+        <button class="t-btn" id="t-electronic" onclick="setRelayKind('electronic')" data-i18n="tElectronic">Elektronik Aşırı Akım</button>
+      </div>
+
+      <div class="sim-box">
+        <div class="slider-grid">
+          <div class="s-card">
+            <div class="s-head"><span data-i18n="lblSet">Röle Ayar Akımı (In):</span><span id="val-set" style="color:var(--accent);">10.0 A</span></div>
+            <input type="range" id="rng-set" min="1" max="50" step="0.5" value="10" oninput="updateLabels()" />
+          </div>
+          <div class="s-card">
+            <div class="s-head"><span data-i18n="lblLoad">Motor Çektiği Akım (I):</span><span id="val-load" style="color:var(--warning);">8.0 A</span></div>
+            <input type="range" id="rng-load" min="0" max="80" step="0.5" value="8" oninput="updateLabels()" />
+          </div>
+        </div>
+
+        <div class="therm-wrap">
+          <div class="therm-top">
+            <span id="stress-lbl">Termal Birikim / Açma Eşiği</span>
+            <span id="stress-pct">0%</span>
+          </div>
+          <div class="therm-track">
+            <div class="therm-fill" id="stress-bar"></div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="act-btn warn" onclick="triggerStartupSurge()" data-i18n="btnSurge">Kısa Süreli Kalkış Akımı (2.5×In, 1.5sn)</button>
+          <button class="act-btn reset" id="btn-reset" onclick="resetRelay()" data-i18n="btnReset">Röleyi Kur (Reset)</button>
+        </div>
+
+        <div class="status-row">
+          <div class="st-box">
+            <span data-i18n="lblNc">Koruma Kontağı (NC)</span>
+            <span class="pill ok" id="st-nc">KAPALI (MOTORDA)</span>
+          </div>
+          <div class="st-box">
+            <span data-i18n="lblMotor">Motor / Kontaktör (K1)</span>
+            <span class="pill ok" id="st-mot">ENERJİLİ</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback" id="sim-feedback"></div>
+    </section>
+
+    <!-- SAĞ PANEL: SEÇİM KURALLARI VE ÖZELLİKLER -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="rightTitle">Tanım, Seçim ve Kurma Esasları</h2>
+        <span class="badge">1.2.1.1 – 1.2.1.4</span>
+      </div>
+
+      <div class="info-card">
+        <h3 data-i18n="ruleTitle">Seçim ve Kalkış Akımı Kuralı (1.2.1.1 & 1.2.1.3)</h3>
+        <p data-i18n="rule1"><strong>Seri Bağlantı:</strong> Aşırı akım röleleri motorlara seri bağlanır; motordan geçen akım röleden de geçer.</p>
+        <p data-i18n="rule2"><strong>Kısa Süreli Aşırı Akım:</strong> Yol alma anında kısa süre çekilen akım sargılara zarar vermez; geciktirici etki sayesinde gereksiz açma yapılmaz.</p>
+        <p data-i18n="rule3"><strong>Sürekli Aşırı Akım:</strong> Uzun süre devam eden aşırı akım stator sıcaklığını artırır; röle kontağı açarak kontaktör enerjisini keser ve motoru yanmaktan korur.</p>
+        <p data-i18n="rule4"><strong>Seçim Kademesi:</strong> Ayar sahası motor nominal akımına uygun olmalı; motor anma akımından standart bir kademe yukarı seçilmelidir.</p>
+      </div>
+
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th data-i18n="thFeature">Özellik</th>
+            <th data-i18n="thDetail">Açıklama</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong data-i18n="rReset">Kurma (Reset)</strong></td>
+            <td data-i18n="rResetD">Atan röle üzerindeki butonla kurulur; önce arıza giderilmelidir. Bazı tiplerde gecikmeli otomatik veya vida ile elle/otomatik ayarlanabilir.</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="rPhase">Faz Sayısı</strong></td>
+            <td data-i18n="rPhaseD">1 fazlı ve DC devrelerde tek iletkende; 3 fazlı devrelerde her fazda veya iki fazda bulunabilir.</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="rFuse">Kısa Devre Farkı</strong></td>
+            <td data-i18n="rFuseD">Sigortalar kısa devre koruması sağlar ancak karakteristikleri nedeniyle motor aşırı yükünü tek başına korumaz; aşırı akım rölesiyle birlikte kullanılır.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footerNote">MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.2.1 Aşırı Akım Röleleri</span>
+  </footer>
+
+  <script>
+    let lang = localStorage.getItem('panelSimLang') || 'tr';
+    let relayKind = 'thermal';
+    let heat = 0; // 0..100
+    let tripped = false;
+    let surgeTimer = 0;
+
+    const i18n = {
+      tr: {
+        backBtn: '← Ana Sayfa',
+        pageTitle: 'Aşırı Akım Röleleri (Overcurrent Relays)',
+        simTitle: 'Termik / Manyetik / Elektronik Koruma Deneyi',
+        tThermal: 'Termik Aşırı Akım',
+        tMagnetic: 'Manyetik Aşırı Akım',
+        tElectronic: 'Elektronik Aşırı Akım',
+        lblSet: 'Röle Ayar Akımı (In):',
+        lblLoad: 'Motor Çektiği Akım (I):',
+        btnSurge: 'Kısa Süreli Kalkış Akımı (2.5×In, 1.5sn)',
+        btnReset: 'Röleyi Kur (Reset)',
+        lblNc: 'Koruma Kontağı (NC)',
+        lblMotor: 'Motor / Kontaktör (K1)',
+        rightTitle: 'Tanım, Seçim ve Kurma Esasları',
+        ruleTitle: 'Seçim ve Kalkış Akımı Kuralı (1.2.1.1 & 1.2.1.3)',
+        rule1: 'Seri Bağlantı: Aşırı akım röleleri motorlara seri bağlanır; motordan geçen akım röleden de geçer.',
+        rule2: 'Kısa Süreli Aşırı Akım: Yol alma anında kısa süre çekilen akım sargılara zarar vermez; gecikme sayesinde motor hemen düşürülmez.',
+        rule3: 'Sürekli Aşırı Akım: Sürekli aşırı akım sargı sıcaklığını yükseltir; röle NC kontağını açarak kontaktörü bırakır.',
+        rule4: 'Seçim Kademesi: Röle ayarı motor nominal akımına uygun ve standart bir kademe yukarıda seçilmelidir.',
+        thFeature: 'Özellik',
+        thDetail: 'Açıklama',
+        rReset: 'Kurma (Reset)',
+        rResetD: 'Atan röle üzerindeki butonla kurulur; önce arıza giderilmelidir. Bazı modellerde otomatik dönüş veya elle/otomatik vida ayarı vardır.',
+        rPhase: 'Faz Sayısı',
+        rPhaseD: '1 fazlı veya DC devrelerde tek iletkene; 3 fazlı devrelerde her faza veya iki faza bağlanabilir.',
+        rFuse: 'Kısa Devre Farkı',
+        rFuseD: 'Sigortalar tek başına motoru korumaz; aşırı akım rölesi sürekli aşırı akıma karşı koruma sağlar.',
+        footerNote: 'MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.2.1 Aşırı Akım Röleleri',
+        bNorm: 'NORMAL ÇALIŞMA',
+        bSurge: 'KALKIŞ AKIMI (GECİKMELİ)',
+        bOver: 'AŞIRI AKIM ISINIYOR',
+        bTrip: 'RÖLE ATTI — MOTOR KORUNDU!',
+        ncClosed: 'KAPALI (NC)',
+        ncOpen: 'AÇIK (ATTI)',
+        motOn: 'ÇALIŞIYOR (K1 ÇEKİLİ)',
+        motOff: 'DURDU (ENERJİ KESİK)',
+        msgNorm: '<strong>Normal Çalışma:</strong> Motor akımı ayar değerinin altında. Isı birikimi düşük, kontaktör çekili ve motor normal çalışıyor.',
+        msgSurge: '<strong>Kalkış Akımı (Geçici):</strong> Motor yol alırken kısa süreli yüksek akım çekiyor. Gecikme süresi dolmadan kalkış normale dönerse röle atmaz.',
+        msgOver: '<strong>Sürekli Aşırı Akım:</strong> Akım ayar değerinin üzerinde! Termal/zaman birikimi artıyor; devam ederse röle atıp motoru koruyacak.',
+        msgTrip: '<strong>Koruma Devrede (Röle Attı):</strong> Sürekli aşırı akım nedeniyle röle NC kontağını açtı ve kontaktör enerjisini kesti. Önce arızayı giderip <strong>Röleyi Kur</strong> butonuna basın.'
+      },
+      en: {
+        backBtn: '← Home Portal',
+        pageTitle: 'Overcurrent Relays (Aşırı Akım Röleleri)',
+        simTitle: 'Thermal / Magnetic / Electronic Protection Test',
+        tThermal: 'Thermal Overcurrent',
+        tMagnetic: 'Magnetic Overcurrent',
+        tElectronic: 'Electronic Overcurrent',
+        lblSet: 'Relay Setting Current (In):',
+        lblLoad: 'Motor Load Current (I):',
+        btnSurge: 'Short Starting Surge (2.5×In, 1.5s)',
+        btnReset: 'Reset Relay (Kur)',
+        lblNc: 'Protection Contact (NC)',
+        lblMotor: 'Motor / Contactor (K1)',
+        rightTitle: 'Definition, Selection & Reset Rules',
+        ruleTitle: 'Selection & Starting Current Rules (1.2.1.1 & 1.2.1.3)',
+        rule1: 'Series Connection: Overcurrent relays connect in series with the motor; motor current flows through the relay.',
+        rule2: 'Brief Starting Surge: Short-duration startup current does not harm windings; delay prevents nuisance tripping during start.',
+        rule3: 'Sustained Overcurrent: Prolonged excess current raises winding temperature; relay opens NC contact to drop contactor K1.',
+        rule4: 'Rating Selection: Choose relay range matching motor rated current, typically one standard step above nominal current.',
+        thFeature: 'Feature',
+        thDetail: 'Description',
+        rReset: 'Resetting',
+        rResetD: 'Reset via push-button after clearing the fault; some units offer timed auto-reset or manual/auto selector screw.',
+        rPhase: 'Phase Arrangement',
+        rPhaseD: 'Single conductor for 1-phase/DC; two or three phases in 3-phase motor circuits.',
+        rFuse: 'Role vs. Fuses',
+        rFuseD: 'Fuses alone do not protect motors against sustained overload; overcurrent relays protect against prolonged overload.',
+        footerNote: 'MEGEP "Preparing the Panel for Assembly" (522EE0068) • Section 1.2.1 Overcurrent Relays',
+        bNorm: 'NORMAL OPERATION',
+        bSurge: 'STARTING SURGE (DELAYED)',
+        bOver: 'OVERCURRENT ACCUMULATING',
+        bTrip: 'RELAY TRIPPED — MOTOR PROTECTED!',
+        ncClosed: 'CLOSED (NC)',
+        ncOpen: 'OPEN (TRIPPED)',
+        motOn: 'RUNNING (K1 ON)',
+        motOff: 'STOPPED (POWER OFF)',
+        msgNorm: '<strong>Normal Operation:</strong> Motor current is within rated setting. Thermal buildup is low and contactor K1 stays energized.',
+        msgSurge: '<strong>Starting Surge (Temporary):</strong> Brief startup current surge. If it settles back before trip threshold, the relay will not trip.',
+        msgOver: '<strong>Sustained Overcurrent:</strong> Current exceeds setting! Thermal/trip accumulation is rising and will trip if sustained.',
+        msgTrip: '<strong>Relay Tripped:</strong> Sustained overcurrent opened the NC contact and de-energized K1. Clear the fault first, then press <strong>Reset Relay</strong>.'
+      }
+    };
+
+    function setRelayKind(k) {
+      relayKind = k;
+      ['thermal', 'magnetic', 'electronic'].forEach(id => {
+        document.getElementById('t-' + id).classList.toggle('active', id === k);
+      });
+      renderUI();
+    }
+
+    function updateLabels() {
+      const s = parseFloat(document.getElementById('rng-set').value);
+      const l = parseFloat(document.getElementById('rng-load').value);
+      document.getElementById('val-set').textContent = s.toFixed(1) + ' A';
+      document.getElementById('val-load').textContent = l.toFixed(1) + ' A';
+      renderUI();
+    }
+
+    function triggerStartupSurge() {
+      if (tripped) return;
+      const s = parseFloat(document.getElementById('rng-set').value);
+      const surgeCurrent = Math.min(80, +(s * 2.5).toFixed(1));
+      document.getElementById('rng-load').value = surgeCurrent;
+      surgeTimer = 1.5; // 1.5 saniye kalkış akımı
+      updateLabels();
+    }
+
+    function resetRelay() {
+      tripped = false;
+      heat = 0;
+      surgeTimer = 0;
+      const s = parseFloat(document.getElementById('rng-set').value);
+      const curL = parseFloat(document.getElementById('rng-load').value);
+      if (curL > s) {
+        document.getElementById('rng-load').value = Math.max(0, +(s * 0.8).toFixed(1));
+      }
+      updateLabels();
+    }
+
+    function stepSim() {
+      const dt = 0.1;
+      const s = parseFloat(document.getElementById('rng-set').value);
+      let l = parseFloat(document.getElementById('rng-load').value);
+
+      if (surgeTimer > 0) {
+        surgeTimer = Math.max(0, +(surgeTimer - dt).toFixed(1));
+        if (surgeTimer === 0 && !tripped) {
+          l = +(s * 0.85).toFixed(1);
+          document.getElementById('rng-load').value = l;
+          document.getElementById('val-load').textContent = l.toFixed(1) + ' A';
+        }
+      }
+
+      if (!tripped) {
+        const ratio = s > 0 ? l / s : 0;
+        const rateFactor = relayKind === 'electronic' ? 1.2 : relayKind === 'magnetic' ? 1.1 : 1.0;
+
+        if (ratio > 1.0) {
+          heat = Math.min(100, heat + (ratio - 0.9) * 14 * rateFactor * dt);
+          if (heat >= 100) {
+            tripped = true;
+          }
+        } else {
+          heat = Math.max(0, heat - 10 * dt);
+        }
+      }
+      renderUI();
+    }
+
+    function renderUI() {
+      const t = i18n[lang];
+      const s = parseFloat(document.getElementById('rng-set').value);
+      const l = parseFloat(document.getElementById('rng-load').value);
+
+      document.getElementById('stress-pct').textContent = Math.round(heat) + '%';
+      document.getElementById('stress-bar').style.width = Math.min(100, heat) + '%';
+
+      const ncEl = document.getElementById('st-nc');
+      const motEl = document.getElementById('st-mot');
+      ncEl.textContent = tripped ? t.ncOpen : t.ncClosed;
+      ncEl.className = 'pill ' + (tripped ? 'tripped' : 'ok');
+
+      motEl.textContent = tripped ? t.motOff : t.motOn;
+      motEl.className = 'pill ' + (tripped ? 'tripped' : 'ok');
+
+      const badge = document.getElementById('relay-badge');
+      const fb = document.getElementById('sim-feedback');
+
+      if (tripped) {
+        badge.textContent = t.bTrip;
+        fb.className = 'feedback err';
+        fb.innerHTML = t.msgTrip;
+      } else if (surgeTimer > 0) {
+        badge.textContent = t.bSurge;
+        fb.className = 'feedback warn';
+        fb.innerHTML = t.msgSurge;
+      } else if (l > s) {
+        badge.textContent = t.bOver;
+        fb.className = 'feedback warn';
+        fb.innerHTML = t.msgOver;
+      } else {
+        badge.textContent = t.bNorm;
+        fb.className = 'feedback';
+        fb.innerHTML = t.msgNorm;
+      }
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      localStorage.setItem('panelSimLang', lang);
+      document.documentElement.lang = lang;
+      document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      const t = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      renderUI();
+    }
+
+    setLang(lang);
+    setInterval(stepSim, 100);
+  </script>
+</body>
+</html>
