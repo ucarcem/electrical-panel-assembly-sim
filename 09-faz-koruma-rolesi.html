@@ -137,6 +137,23 @@
       flex-direction: column;
       gap: 0.9rem;
     }
+    .schem-box {
+      background: #070d18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .schem-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
     .phase-switches {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -293,17 +310,81 @@
     <!-- SOL PANEL: İKİ FAZA KALMA VE KORUMA SİMÜLATÖRÜ -->
     <section class="panel">
       <div class="panel-header">
-        <h2 data-i18n="simTitle">R-S-T Faz Kesilme & Koruma Deneyi (Şekil 1.20)</h2>
+        <h2 data-i18n="simTitle">R-S-T Faz Kesilme, Şema ve Koruma Deneyi</h2>
         <span class="badge" id="main-badge">NORMAL (3 FAZ)</span>
       </div>
 
       <div class="sim-box">
+        <!-- ŞEMATİK GÖSTERİM (ŞEKİL 1.20 UYARLAMASI) -->
+        <div class="schem-box">
+          <div class="schem-head">
+            <span data-i18n="schemTitle">Motor Faz Koruma Rölesi Bağlantı Şeması</span>
+            <span id="schem-status-tag" style="color:#4ade80;">R • S • T OK</span>
+          </div>
+          <svg viewBox="0 0 460 195" style="width:100%; height:auto;" aria-label="Phase Failure Relay Circuit Diagram">
+            <!-- Üst Busbar Hatları: N, R, S, T -->
+            <line x1="25" y1="20" x2="435" y2="20" stroke="#38bdf8" stroke-width="2" />
+            <text x="14" y="24" fill="#7dd3fc" font-size="10" font-weight="800">N</text>
+
+            <line x1="25" y1="34" x2="435" y2="34" stroke="#ef4444" stroke-width="2.2" id="bus-R" />
+            <text x="14" y="38" fill="#fca5a5" font-size="10" font-weight="800">R</text>
+
+            <line x1="25" y1="48" x2="435" y2="48" stroke="#f59e0b" stroke-width="2.2" id="bus-S" />
+            <text x="14" y="52" fill="#fde68a" font-size="10" font-weight="800">S</text>
+
+            <line x1="25" y1="62" x2="435" y2="62" stroke="#a855f7" stroke-width="2.2" id="bus-T" />
+            <text x="14" y="66" fill="#d8b4fe" font-size="10" font-weight="800">T</text>
+
+            <!-- Faz Koruma Rölesi Kutusu -->
+            <rect x="65" y="78" width="135" height="102" rx="7" fill="#162032" stroke="#38bdf8" stroke-width="2" id="box-pfr" />
+            <text x="132" y="94" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="800" id="svg-pfr-title">FAZ KORUMA RÖLESİ</text>
+
+            <!-- Röle Giriş Bağlantıları (R, S, T, N) -->
+            <line x1="84" y1="34" x2="84" y2="78" stroke="#ef4444" stroke-width="1.8" id="w-pfr-r" />
+            <line x1="106" y1="48" x2="106" y2="78" stroke="#f59e0b" stroke-width="1.8" id="w-pfr-s" />
+            <line x1="128" y1="62" x2="128" y2="78" stroke="#a855f7" stroke-width="1.8" id="w-pfr-t" />
+            <line x1="176" y1="20" x2="176" y2="78" stroke="#38bdf8" stroke-width="1.8" />
+
+            <!-- Normal LED -->
+            <circle cx="158" cy="122" r="6" fill="#22c55e" id="svg-led-dot" />
+            <text x="148" y="125" text-anchor="end" fill="#cbd5e1" font-size="9" font-weight="700">Normal</text>
+
+            <!-- Röle Kontağı (2-3) -->
+            <circle cx="102" cy="162" r="3.5" fill="#cbd5e1" />
+            <circle cx="144" cy="162" r="3.5" fill="#cbd5e1" />
+            <line id="svg-pfr-arm" x1="102" y1="162" x2="144" y2="162" stroke="#4ade80" stroke-width="2.5" />
+            <text x="123" y="153" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="700">2 — 3</text>
+
+            <!-- Kumanda Hattı (0 / I / K1 -> K1 Bobini) -->
+            <line x1="255" y1="48" x2="255" y2="78" stroke="#f59e0b" stroke-width="2" />
+            <line x1="255" y1="78" x2="255" y2="96" stroke="#4ade80" stroke-width="2" id="w-ctrl-mid" />
+            <!-- Kontak 3'ten gelen hat -->
+            <line x1="144" y1="162" x2="255" y2="162" stroke="#4ade80" stroke-width="2" id="w-pfr-out" />
+            <line x1="255" y1="96" x2="255" y2="162" stroke="#4ade80" stroke-width="2" id="w-ctrl-loop" />
+
+            <!-- K1 Kontaktör Bobini -->
+            <rect x="285" y="114" width="56" height="32" rx="5" fill="#162032" stroke="#4ade80" stroke-width="2" id="box-k1" />
+            <text x="313" y="134" text-anchor="middle" fill="#4ade80" font-size="10" font-weight="800">K1</text>
+            <line x1="341" y1="130" x2="365" y2="130" stroke="#38bdf8" stroke-width="2" />
+            <line x1="365" y1="20" x2="365" y2="130" stroke="#38bdf8" stroke-width="2" />
+
+            <!-- Ana Kontak & 3~ Motor -->
+            <line x1="395" y1="34" x2="395" y2="112" stroke="#ef4444" stroke-width="2" id="w-mot-r" />
+            <line x1="412" y1="48" x2="412" y2="112" stroke="#f59e0b" stroke-width="2" id="w-mot-s" />
+            <line x1="429" y1="62" x2="429" y2="112" stroke="#a855f7" stroke-width="2" id="w-mot-t" />
+
+            <circle cx="412" cy="148" r="22" fill="#111827" stroke="#4ade80" stroke-width="2.5" id="svg-mot-ring" />
+            <text x="412" y="146" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="800">M</text>
+            <text x="412" y="158" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="700">3~</text>
+          </svg>
+        </div>
+
         <div>
-          <label style="display:block; margin-bottom:0.45rem;" data-i18n="lblPhases">Şebeke Fazları (Tıklayarak Faz Kes / Aç):</label>
+          <label style="display:block; margin-bottom:0.45rem;" data-i18n="lblPhases">Şebeke Fazları (Tıklayarak Faz Kes / Geri Aç):</label>
           <div class="phase-switches">
-            <button class="ph-btn" id="ph-R" onclick="togglePhase('R')">R FAZI: VAR</button>
-            <button class="ph-btn" id="ph-S" onclick="togglePhase('S')">S FAZI: VAR</button>
-            <button class="ph-btn" id="ph-T" onclick="togglePhase('T')">T FAZI: VAR</button>
+            <button type="button" class="ph-btn" id="ph-R" onclick="togglePhase('R')">R FAZI: VAR</button>
+            <button type="button" class="ph-btn" id="ph-S" onclick="togglePhase('S')">S FAZI: VAR</button>
+            <button type="button" class="ph-btn" id="ph-T" onclick="togglePhase('T')">T FAZI: VAR</button>
           </div>
         </div>
 
@@ -388,8 +469,9 @@
       tr: {
         backBtn: '← Ana Sayfa',
         pageTitle: 'Faz Koruma Röleleri (Phase Failure Relays)',
-        simTitle: 'R-S-T Faz Kesilme & Koruma Deneyi (Şekil 1.20)',
-        lblPhases: 'Şebeke Fazları (Tıklayarak Faz Kes / Aç):',
+        simTitle: 'R-S-T Faz Kesilme, Şema ve Koruma Deneyi',
+        schemTitle: 'Motor Faz Koruma Rölesi Bağlantı Şeması',
+        lblPhases: 'Şebeke Fazları (Tıklayarak Faz Kes / Geri Aç):',
         phOn: 'FAZI: VAR',
         phOff: 'FAZI: YOK (KESİK)',
         lblMotorPower: 'Motor Gücü (1.2.2.2 Kuralı):',
@@ -421,15 +503,16 @@
         mRun: 'ÇALIŞIYOR',
         mStop: 'DURDU',
         mRisk: '2 FAZDA ZORLANIYOR!',
-        msgNorm: '<strong>Normal Durum:</strong> R, S ve T fazları eksiksiz. Röle üzerindeki <em>Normal</em> lambası yanıyor, kontak kapalı ve motor normal çalışıyor.',
+        msgNorm: '<strong>Normal Durum:</strong> R, S ve T fazları eksiksiz. Röle üzerindeki <em>Normal</em> lambası yanıyor, kontak kapalı ve motor normal çalışıyor. Faz butonlarına basarak faz kesip geri açabilirsiniz.',
         msgDetect: '<strong>Faz Kesilmesi Algılandı:</strong> Bir faz kesildi! Faz koruma rölesi yaklaşık <strong>1,5 sn</strong> içinde kumanda kontağını açarak motoru koruyacak.',
-        msgProtected: '<strong>Koruma Tamamlandı (~1,5 sn):</strong> Faz koruma rölesi <em>Normal</em> LED'ini söndürdü ve kumanda kontağını açarak motor enerjisini kesti.',
+        msgProtected: '<strong>Koruma Tamamlandı (~1,5 sn):</strong> Faz koruma rölesi <em>Normal</em> LED'ini söndürdü ve kumanda kontağını açarak motor enerjisini kesti. Kesilen faza tekrar basarak fazı geri getirebilirsiniz.',
         msgUnprotected: '<strong>Uyarı (Koruma Yok):</strong> Faz koruma rölesi takılı değil ve bir faz kesildi! Özellikle <strong>15 kW ve üzeri</strong> motorlarda stator sargıları çok kısa sürede aşırı ısınabilir.'
       },
       en: {
         backBtn: '← Home Portal',
         pageTitle: 'Phase Failure Relays (Faz Koruma Röleleri)',
-        simTitle: 'R-S-T Phase Loss & Protection Test (Fig. 1.20)',
+        simTitle: 'R-S-T Phase Loss, Schematic & Protection Test',
+        schemTitle: 'Motor Phase Failure Relay Wiring Schematic',
         lblPhases: 'Mains Phases (Click to Drop / Restore Phase):',
         phOn: 'PHASE: OK',
         phOff: 'PHASE: LOST',
@@ -462,9 +545,9 @@
         mRun: 'RUNNING',
         mStop: 'STOPPED',
         mRisk: '2-PHASE OVERHEAT RISK!',
-        msgNorm: '<strong>Normal Operation:</strong> Phases R, S, and T are healthy. The <em>Normal</em> indicator is lit, contact is closed, and motor runs normally.',
+        msgNorm: '<strong>Normal Operation:</strong> Phases R, S, and T are healthy. The <em>Normal</em> indicator is lit, contact is closed, and motor runs normally. Click a phase button to drop or restore it.',
         msgDetect: '<strong>Phase Loss Detected:</strong> A phase was lost! The phase failure relay will open the control contact in roughly <strong>1.5 s</strong>.',
-        msgProtected: '<strong>Protection Tripped (~1.5 s):</strong> The relay turned off the <em>Normal</em> LED and opened its contact to disconnect the motor.',
+        msgProtected: '<strong>Protection Tripped (~1.5 s):</strong> The relay turned off the <em>Normal</em> LED and opened its contact to disconnect the motor. Click the dropped phase button again to restore.',
         msgUnprotected: '<strong>Warning (No Protection):</strong> No phase failure relay is installed while a phase is lost! Especially on motors <strong>≥ 15 kW</strong>, windings can overheat rapidly.'
       }
     };
@@ -491,8 +574,47 @@
 
       if (!allOk && relayFitted && faultTimer < 1.5) {
         faultTimer = Math.min(1.5, +(faultTimer + dt).toFixed(1));
+        renderUI();
       }
-      renderUI();
+    }
+
+    function updateSchematic(allOk, relayFitted, tripped, counting, unprotectedFault) {
+      document.getElementById('w-pfr-r').setAttribute('opacity', phases.R ? '1' : '0.18');
+      document.getElementById('w-pfr-s').setAttribute('opacity', phases.S ? '1' : '0.18');
+      document.getElementById('w-pfr-t').setAttribute('opacity', phases.T ? '1' : '0.18');
+
+      document.getElementById('w-mot-r').setAttribute('opacity', phases.R ? '1' : '0.2');
+      document.getElementById('w-mot-s').setAttribute('opacity', phases.S ? '1' : '0.2');
+      document.getElementById('w-mot-t').setAttribute('opacity', phases.T ? '1' : '0.2');
+
+      const missingStr = ['R', 'S', 'T'].filter(p => !phases[p]).join(',');
+      const tagEl = document.getElementById('schem-status-tag');
+      if (allOk) {
+        tagEl.textContent = 'R • S • T OK';
+        tagEl.style.color = '#4ade80';
+      } else {
+        tagEl.textContent = (lang === 'tr' ? 'KESİK: ' : 'LOST: ') + missingStr;
+        tagEl.style.color = '#fca5a5';
+      }
+
+      const ledLit = relayFitted && (allOk || counting);
+      document.getElementById('svg-led-dot').setAttribute('fill', ledLit ? '#22c55e' : '#475569');
+
+      const contactOpen = tripped;
+      const arm = document.getElementById('svg-pfr-arm');
+      if (contactOpen) {
+        arm.setAttribute('x2', '138');
+        arm.setAttribute('y2', '151');
+        arm.setAttribute('stroke', '#f87171');
+      } else {
+        arm.setAttribute('x2', '144');
+        arm.setAttribute('y2', '162');
+        arm.setAttribute('stroke', '#4ade80');
+      }
+
+      const k1Energized = !tripped && !(unprotectedFault && document.getElementById('sel-power').value === 'large');
+      document.getElementById('box-k1').setAttribute('stroke', k1Energized ? '#4ade80' : '#64748b');
+      document.getElementById('svg-mot-ring').setAttribute('stroke', tripped ? '#64748b' : (unprotectedFault ? '#ef4444' : '#4ade80'));
     }
 
     function renderUI() {
@@ -562,6 +684,8 @@
         fb.className = 'feedback err';
         fb.innerHTML = t.msgUnprotected;
       }
+
+      updateSchematic(allOk, relayFitted, tripped, counting, unprotectedFault);
     }
 
     function setLang(newLang) {
