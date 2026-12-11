@@ -3,9 +3,9 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Interactive, browser-based educational simulations (Turkish & English) inspired by the **MEGEP – Preparing the Panel for Assembly (`Panoyu Montaja Hazırlama`, Module Code: `522EE0068`)** curriculum in Electrical-Electronics Technology[cite: 1].
+Interactive, browser-based educational simulations (Turkish & English) inspired by the **MEGEP – Preparing the Panel for Assembly (`Panoyu Montaja Hazırlama`, Module Code: `522EE0068`)** curriculum in Electrical-Electronics Technology.
 
-**MEGEP – Elektrik Elektronik Teknolojisi** alanı **Panoyu Montaja Hazırlama (`522EE0068`)** modülünden esinlenerek hazırlanan, tarayıcı üzerinde çalışan **Türkçe ve İngilizce** etkileşimli eğitim simülasyonlarıdır[cite: 1].
+**MEGEP – Elektrik Elektronik Teknolojisi** alanı **Panoyu Montaja Hazırlama (`522EE0068`)** modülünden esinlenerek hazırlanan, tarayıcı üzerinde çalışan **Türkçe ve İngilizce** etkileşimli eğitim simülasyonlarıdır.
 
 ---
 
@@ -18,14 +18,14 @@ This open educational repository provides visual, interactive circuit and panel-
 Each topic is designed as a standalone, bilingual (`TR | EN`) HTML page that can be hosted directly via **GitHub Pages**:
 
 * `index.html` — Bilingual portal and module navigation map
-* **Activity 1 — Component Recognition & Selection (`Malzeme Tanıma ve Seçme`)**[cite: 1]
-  * Control elements (cam switches, pushbuttons, signal lamps, limit switches, timers, contactors, relays)[cite: 1]
-  * Protective devices (phase-failure relays, phase-sequence relays, over/under-voltage relays, fuses)[cite: 1]
-  * Switches, motor fuse/thermal overload selection, and reactive power compensation[cite: 1]
-* **Activity 2 — Project & Drawings (`Proje`)**[cite: 1]
-  * Panel layout sketches, compartment rules, wiring diagrams, front/rear views, and single-line diagrams[cite: 1]
-* **Activity 3 — Panel Selection & Assembly Preparation (`Pano Seçimi ve Montaja Hazırlama`)**[cite: 1]
-  * Panel types, manufacturing accessories, technical/special specifications, and enclosure preparation[cite: 1]
+* **Activity 1 — Component Recognition & Selection (`Malzeme Tanıma ve Seçme`)**
+  * Control elements (cam switches, pushbuttons, signal lamps, limit switches, timers, contactors, relays)
+  * Protective devices (phase-failure relays, phase-sequence relays, over/under-voltage relays, fuses)
+  * Switches, motor fuse/thermal overload selection, and reactive power compensation
+* **Activity 2 — Project & Drawings (`Proje`)**
+  * Panel layout sketches, compartment rules, wiring diagrams, front/rear views, and single-line diagrams
+* **Activity 3 — Panel Selection & Assembly Preparation (`Pano Seçimi ve Montaja Hazırlama`)**
+  * Panel types, manufacturing accessories, technical/special specifications, and enclosure preparation
 
 ### GitHub Pages Deployment
 1. Upload the files to a **Public** GitHub repository.
