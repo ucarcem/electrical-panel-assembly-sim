@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1.3 Şalterler | Panel Switches Simulator (TR / EN)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .back-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .back-btn:hover { background: rgba(56, 189, 248, 0.2); }
+    .title-group span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .title-group h1 { font-size: 1.08rem; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.2rem;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent); color: #0f172a; }
+    main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 940px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+      gap: 0.5rem;
+    }
+    .panel-header h2 { font-size: 1.05rem; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .type-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+    @media (max-width: 540px) {
+      .type-tabs { grid-template-columns: 1fr; }
+    }
+    .t-btn {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 0.58rem 0.6rem;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .t-btn:hover { border-color: var(--accent); }
+    .t-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+    .sim-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .schem-box {
+      background: #070d18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .schem-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    @media (max-width: 520px) {
+      .ctrl-grid { grid-template-columns: 1fr; }
+    }
+    .s-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.82rem;
+    }
+    .s-card label {
+      display: block;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.74rem;
+      margin-bottom: 0.3rem;
+    }
+    select, input[type="number"] {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .action-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .act-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 0.68rem 0.9rem;
+      border-radius: 10px;
+      border: 2px solid var(--success);
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .act-btn.on {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+    }
+    .act-btn.arc {
+      flex: 0.8;
+      border-color: var(--warning);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+    }
+    .act-btn.arc.active {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: #fbbf24;
+    }
+    .status-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+    @media (max-width: 540px) {
+      .status-row { grid-template-columns: 1fr; }
+    }
+    .st-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+    .st-card .k { color: var(--muted); font-size: 0.72rem; margin-bottom: 0.25rem; }
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.76rem;
+    }
+    .ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .off { background: rgba(148, 163, 184, 0.16); color: var(--muted); }
+    .warn { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .err { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .feedback {
+      background: #0b1220;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    .feedback.warn { border-left-color: var(--warning); background: rgba(245, 158, 11, 0.08); }
+    .feedback.err { border-left-color: var(--danger); background: rgba(239, 68, 68, 0.12); }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      background: #0b1220;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .spec-table th, .spec-table td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.6rem;
+      text-align: left;
+    }
+    .spec-table th { background: #162032; color: var(--accent); }
+    .info-card {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .info-card h3 { font-size: 0.94rem; color: var(--accent); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: #0b1120;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="nav-left">
+        <a href="index.html" class="back-btn" data-i18n="backBtn">← Ana Sayfa</a>
+        <div class="title-group">
+          <span>MEGEP 522EE0068 • 1.3</span>
+          <h1 data-i18n="pageTitle">Şalterleri Tanıma ve Seçme (Switches)</h1>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button type="button" class="lang-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+        <button type="button" class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SOL PANEL: KOMPONENT GÖRÜNÜMÜ, ŞEMA VE SİMÜLATÖR -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="simTitle">Şalter Yapısı, Devre Şeması & Seçim Deneyi</h2>
+        <span class="badge" id="sw-badge">KONUM: 0 (AÇIK)</span>
+      </div>
+
+      <div class="type-tabs">
+        <button type="button" class="t-btn active" id="tab-cam" onclick="setSwitchType('cam')" data-i18n="tCam">Paket Şalter (SOC–S3C)</button>
+        <button type="button" class="t-btn" id="tab-lever" onclick="setSwitchType('lever')" data-i18n="tLever">Üzengili / Kollu Şalter</button>
+        <button type="button" class="t-btn" id="tab-mccb" onclick="setSwitchType('mccb')" data-i18n="tMccb">Kompakt Otomatik Şalter</button>
+      </div>
+
+      <div class="sim-box">
+        <!-- KOMPONENT GÖRÜNÜMÜ + 3 FAZLI DEVRE ŞEMASI -->
+        <div class="schem-box">
+          <div class="schem-head">
+            <span data-i18n="schemTitle">Şalter Komponent Görünümü & 3~ Ana Hat Şeması</span>
+            <span id="schem-sw-tag" style="color:var(--accent);">C25 • 32 A • MAX 6mm²</span>
+          </div>
+          <svg viewBox="0 0 460 190" style="width:100%; height:auto;" aria-label="Switch Component and Three-Phase Circuit Schematic">
+            <!-- Sol: Komponent Yapısı Görseli -->
+            <text x="115" y="18" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="800" id="svg-comp-title">KOMPONENT GÖRÜNÜMÜ</text>
+
+            <!-- 1. Paket Şalter Görünümü -->
+            <g id="comp-cam">
+              <rect x="65" y="34" width="100" height="136" rx="8" fill="#162032" stroke="#475569" stroke-width="2" />
+              <!-- Arka Dilimler -->
+              <rect x="75" y="44" width="80" height="18" rx="3" fill="#1e293b" stroke="#64748b" />
+              <rect x="75" y="66" width="80" height="18" rx="3" fill="#1e293b" stroke="#64748b" />
+              <!-- Ön Kumanda Kolu -->
+              <circle cx="115" cy="124" r="32" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+              <g id="cam-handle-rot" transform="rotate(0 115 124)" style="transition: transform 0.2s;">
+                <rect x="110" y="96" width="10" height="36" rx="3" fill="#ef4444" />
+                <circle cx="115" cy="124" r="7" fill="#cbd5e1" />
+              </g>
+              <text x="115" y="164" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-weight="700" id="svg-cam-pos">0 (OFF)</text>
+            </g>
+
+            <!-- 2. Üzengili / Kollu Şalter Görünümü -->
+            <g id="comp-lever" style="display:none;">
+              <!-- 2mm DKP Siyah Şase -->
+              <rect x="62" y="36" width="106" height="132" rx="6" fill="#111827" stroke="#64748b" stroke-width="2" />
+              <!-- Çift Bıçaklı Kontak Bloku -->
+              <rect x="80" y="50" width="70" height="34" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" />
+              <!-- Üzengi / Yan Kol -->
+              <g id="lever-arm-rot" transform="rotate(0 115 128)" style="transition: transform 0.2s;">
+                <line x1="115" y1="128" x2="148" y2="92" stroke="#f59e0b" stroke-width="6" stroke-linecap="round" />
+                <circle cx="115" cy="128" r="8" fill="#cbd5e1" />
+              </g>
+              <text x="115" y="160" text-anchor="middle" fill="#fde68a" font-size="8" font-weight="700" id="svg-arc-txt">ARK HÜCRESİ: VAR</text>
+            </g>
+
+            <!-- 3. Kompakt Otomatik Şalter Görünümü -->
+            <g id="comp-mccb" style="display:none;">
+              <rect x="68" y="32" width="94" height="140" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+              <!-- Ön Pencere Maneti -->
+              <rect x="92" y="50" width="46" height="58" rx="5" fill="#0f172a" stroke="#475569" />
+              <rect id="mccb-toggle" x="102" y="80" width="26" height="22" rx="3" fill="#ef4444" style="transition: all 0.2s;" />
+              <!-- Alt Termik/Manyetik Ayar Bandı -->
+              <rect x="78" y="136" width="74" height="24" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2" />
+              <text x="115" y="151" text-anchor="middle" fill="#7dd3fc" font-size="8" font-weight="800">TERMİK / MANYETİK</text>
+            </g>
+
+            <!-- Sağ: 3 Fazlı Ana Hat Şeması -->
+            <text x="345" y="18" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="800" id="svg-circ-title">3~ ANA HAT ŞEMASI</text>
+
+            <!-- R, S, T Giriş Hatları -->
+            <line x1="295" y1="28" x2="295" y2="66" stroke="#ef4444" stroke-width="2.2" />
+            <text x="295" y="24" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-weight="800">R</text>
+
+            <line x1="345" y1="28" x2="345" y2="66" stroke="#f59e0b" stroke-width="2.2" />
+            <text x="345" y="24" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="800">S</text>
+
+            <line x1="395" y1="28" x2="395" y2="66" stroke="#a855f7" stroke-width="2.2" />
+            <text x="395" y="24" text-anchor="middle" fill="#d8b4fe" font-size="9.5" font-weight="800">T</text>
+
+            <!-- Üç Faz Kontak Kolları -->
+            <line id="sw-c-r" x1="295" y1="66" x2="282" y2="92" stroke="#f87171" stroke-width="2.8" stroke-linecap="round" />
+            <line id="sw-c-s" x1="345" y1="66" x2="332" y2="92" stroke="#f87171" stroke-width="2.8" stroke-linecap="round" />
+            <line id="sw-c-t" x1="395" y1="66" x2="382" y2="92" stroke="#f87171" stroke-width="2.8" stroke-linecap="round" />
+
+            <!-- Çıkış Sabit Uçları -->
+            <circle cx="295" cy="96" r="3.5" fill="#cbd5e1" />
+            <circle cx="345" cy="96" r="3.5" fill="#cbd5e1" />
+            <circle cx="395" cy="96" r="3.5" fill="#cbd5e1" />
+
+            <line x1="295" y1="96" x2="295" y2="124" stroke="#64748b" stroke-width="2.2" id="w-out-r" />
+            <line x1="345" y1="96" x2="345" y2="124" stroke="#64748b" stroke-width="2.2" id="w-out-s" />
+            <line x1="395" y1="96" x2="395" y2="124" stroke="#64748b" stroke-width="2.2" id="w-out-t" />
+
+            <!-- Alt Pano / Yük Hattı -->
+            <rect x="278" y="124" width="134" height="36" rx="6" fill="#162032" stroke="#64748b" stroke-width="2" id="box-sw-load" />
+            <text x="345" y="140" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="800" id="svg-sw-load-txt">PANO / YÜK HATTI</text>
+            <text x="345" y="153" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="700" id="svg-sw-curr-txt">I = 20 A</text>
+          </svg>
+        </div>
+
+        <div class="ctrl-grid">
+          <div class="s-card">
+            <label data-i18n="lblModel">Şalter Tipi ve Anma Akımı (Tablo 1.14–1.16):</label>
+            <select id="sel-model" onchange="updateSim()">
+              <option value="C6" data-rate="10" data-sec="2.5 mm²">C6 — 10 A (Max 2,5 mm²)</option>
+              <option value="B16" data-rate="20" data-sec="4 mm²">B16 — 20 A (Max 4 mm²)</option>
+              <option value="C25" data-rate="32" data-sec="6 mm²" selected>C25 — 32 A (Max 6 mm²)</option>
+              <option value="C40" data-rate="40" data-sec="10 mm²">C40 — 40 A (Max 10 mm²)</option>
+              <option value="C63" data-rate="63" data-sec="16 mm²">C63 — 63 A (Max 16 mm²)</option>
+              <option value="L100" data-rate="100" data-sec="25 mm² (Pabuç)">L100 — 100 A (Ana Tablo / Pabuç)</option>
+              <option value="FG400" data-rate="400" data-sec="240 mm² / Bara">FG400 — 400 A (Kompakt / Ana Giriş)</option>
+            </select>
+          </div>
+          <div class="s-card">
+            <label data-i18n="lblLoadCurr">Devre / Sigorta Akımı (A):</label>
+            <input type="number" id="inp-load-a" value="20" min="1" max="630" step="1" oninput="updateSim()" />
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="act-btn" id="btn-toggle-sw" onclick="toggleSwitch()" data-i18n="btnTurnOn">Şalteri Kapat (1 / ON)</button>
+          <button type="button" class="act-btn arc active" id="btn-arc" onclick="toggleArc()" data-i18n="btnArcOn">Ark Hücresi: TAKILI</button>
+        </div>
+
+        <div class="status-row">
+          <div class="st-card">
+            <div class="k" data-i18n="kSwState">Şalter Kontağı</div>
+            <span class="pill off" id="st-sw">AÇIK (0)</span>
+          </div>
+          <div class="st-card">
+            <div class="k" data-i18n="kSelectivity">Sigorta Üstü Seçim</div>
+            <span class="pill ok" id="st-sel">UYGUN (Is ≥ If)</span>
+          </div>
+          <div class="st-card">
+            <div class="k" data-i18n="kDuty">Kullanım Uygunluğu</div>
+            <span class="pill ok" id="st-duty">UYGUN</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback" id="sim-feedback"></div>
+    </section>
+
+    <!-- SAĞ PANEL: 1.3.1 – 1.3.4 TEKNİK ÖZET -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="rightTitle">Şalter Çeşitleri, Akımlar ve Seçim (1.3)</h2>
+        <span class="badge">1.3.1 – 1.3.4</span>
+      </div>
+
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th data-i18n="thType">Şalter Çeşidi</th>
+            <th data-i18n="thFeat">Yapı ve Kullanım Özelliği (1.3.2 – 1.3.3)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong data-i18n="sCamT">Paket Şalterler</strong></td>
+            <td data-i18n="sCamD">SOC, S1B, S2B ve S3C bölümlerinde toplanır; L ve X serileri ana tablo şalteri olarak tasarlanmıştır, motor kumanda devresinde tavsiye edilmez.</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="sLeverT">Üzengili / Kollu Şalter</strong></td>
+            <td data-i18n="sLeverD">2 mm DKP sac şaseli, gümüş çift bıçaklı kontaklıdır. Ark hücreli tipler yük şalteri olarak, ark hücresiz olanlar yüksüz/yakın devrelerde kullanılır.</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="sMccbT">Kompakt Otomatik Şalter</strong></td>
+            <td data-i18n="sMccbD">Motor, kablo ve dağıtım panolarını korur; aşırı yük/kısa devrede akım-zaman eğrisine göre açar, tablo ön penceresinden kumanda edilebilir.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info-card">
+        <h3 data-i18n="selTitle">Seçim ve Bağlantı Kriterleri (1.3.1 & 1.3.4)</h3>
+        <p data-i18n="sel1"><strong>Sigorta Üstü Akım:</strong> Şalter akımları, devrede belirlenen sigorta akımlarının üzerinde bir değerde seçilerek şalterin daha uzun ömürlü olması sağlanır.</p>
+        <p data-i18n="sel2"><strong>Büyük Kesit Bağlantısı:</strong> L100 ve üzeri şalterlerde iletkenler kablo pabuçları veya bakır baralarla sıkı ve taşmayacak şekilde bağlanmalıdır.</p>
+        <p data-i18n="sel3"><strong>Seçim Kriterleri:</strong> Panonun kullanılacağı yer ve amaç, çalışma gerilimi, çekilecek akım, koruma tedbirleri ve özel şartname kriterleri birlikte değerlendirilir.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footerNote">Bölüm 1.3 Şalterleri Tanıma ve Seçme • Muhammet Cem UÇAR</span>
+  </footer>
+
+  <script>
+    let lang = localStorage.getItem('panelSimLang') || 'tr';
+    let swType = 'cam'; // 'cam' | 'lever' | 'mccb'
+    let swClosed = false;
+    let arcChamberOn = true;
+
+    const i18n = {
+      tr: {
+        backBtn: '← Ana Sayfa',
+        pageTitle: 'Şalterleri Tanıma ve Seçme (Switches)',
+        simTitle: 'Şalter Yapısı, Devre Şeması & Seçim Deneyi',
+        schemTitle: 'Şalter Komponent Görünümü & 3~ Ana Hat Şeması',
+        tCam: 'Paket Şalter (SOC–S3C)',
+        tLever: 'Üzengili / Kollu Şalter',
+        tMccb: 'Kompakt Otomatik Şalter',
+        lblModel: 'Şalter Tipi ve Anma Akımı (Tablo 1.14–1.16):',
+        lblLoadCurr: 'Devre / Sigorta Akımı (A):',
+        btnTurnOn: 'Şalteri Kapat (1 / ON)',
+        btnTurnOff: 'Şalteri Aç (0 / OFF)',
+        btnArcOn: 'Ark Hücresi: TAKILI',
+        btnArcOff: 'Ark Hücresi: YOK',
+        kSwState: 'Şalter Kontağı',
+        kSelectivity: 'Sigorta Üstü Seçim',
+        kDuty: 'Kullanım Uygunluğu',
+        rightTitle: 'Şalter Çeşitleri, Akımlar ve Seçim (1.3)',
+        thType: 'Şalter Çeşidi',
+        thFeat: 'Yapı ve Kullanım Özelliği (1.3.2 – 1.3.3)',
+        sCamT: 'Paket Şalterler',
+        sCamD: 'SOC, S1B, S2B ve S3C bölümlerinde toplanır; L ve X serileri ana tablo şalteri olarak tasarlanmıştır, motor kumanda devresinde tavsiye edilmez.',
+        sLeverT: 'Üzengili / Kollu Şalter',
+        sLeverD: '2 mm DKP sac şaseli, gümüş çift bıçaklı kontaklıdır. Ark hücreli tipler yük şalteri olarak, ark hücresiz olanlar yüksüz/yakın devrelerde kullanılır.',
+        sMccbT: 'Kompakt Otomatik Şalter',
+        sMccbD: 'Motor, kablo ve dağıtım panolarını korur; aşırı yük/kısa devrede akım-zaman eğrisine göre açar, tablo ön penceresinden kumanda edilebilir.',
+        selTitle: 'Seçim ve Bağlantı Kriterleri (1.3.1 & 1.3.4)',
+        sel1: 'Sigorta Üstü Akım: Şalter akımları, devrede belirlenen sigorta akımlarının üzerinde seçilerek şalter ömrü uzatılır.',
+        sel2: 'Büyük Kesit Bağlantısı: L100 ve üzeri şalterlerde iletkenler kablo pabuçları veya bakır baralarla sıkı ve taşmayacak şekilde bağlanır.',
+        sel3: 'Seçim Kriterleri: Panonun yeri ve amacı, gerilim, akım, koruma önlemleri ve özel şartlar dikkate alınır.',
+        footerNote: 'Bölüm 1.3 Şalterleri Tanıma ve Seçme • Muhammet Cem UÇAR',
+        svgCompTitle: 'KOMPONENT GÖRÜNÜMÜ',
+        svgCircTitle: '3~ ANA HAT ŞEMASI',
+        svgLoadTxt: 'PANO / YÜK HATTI',
+        bOff: 'KONUM: 0 (AÇIK)',
+        bOn: 'KONUM: 1 (KAPALI)',
+        cOpen: 'AÇIK (0)',
+        cClosed: 'KAPALI (1)',
+        selOk: 'UYGUN (Is ≥ If)',
+        selLow: 'DÜŞÜK (Is < If)',
+        dutyOk: 'UYGUN',
+        dutyWarn: 'ANA TABLO TİPİ (L/X)',
+        dutyArcWarn: 'ARK HÜCRESİZ (YÜKSÜZ)',
+        msgOff: '<strong>Şalter Açık (0):</strong> Üç faz hattı açık; pano/yük tarafına enerji iletilmiyor.',
+        msgOnOk: '<strong>Şalter Kapalı (1):</strong> Üç faz aynı anda iletimde; şalter anma akımı devre/sigorta akımının üzerinde ve kullanıma uygun.',
+        msgSelWarn: '<strong>Uyarı — Sigorta Altı Şalter Seçimi:</strong> Şalter anma akımı, devredeki akımın altında! Şalter akımları sigorta akımlarının üzerinde seçilmelidir.',
+        msgCamWarn: '<strong>Uyarı — L / X Serisi Paket Şalter:</strong> L ve X serisi paket şalterler ana tablo şalteri olarak tasarlanmıştır; motor kumanda devrelerinde tavsiye edilmez.',
+        msgArcWarn: '<strong>Uyarı — Ark Hücresiz Kollu Şalter:</strong> Ark hücresi takılı olmayan kollu şalterler yük altında değil, yüksüz veya yüke çok yakın devrelerde kullanılmalıdır.'
+      },
+      en: {
+        backBtn: '← Home Portal',
+        pageTitle: 'Switch Recognition & Selection (Şalterler)',
+        simTitle: 'Switch Structure, Circuit Schematic & Selection Test',
+        schemTitle: 'Switch Component View & 3~ Main Line Schematic',
+        tCam: 'Cam Switch (SOC–S3C)',
+        tLever: 'Knife / Lever Switch',
+        tMccb: 'Molded Case Breaker (MCCB)',
+        lblModel: 'Switch Model & Rated Current (Tables 1.14–1.16):',
+        lblLoadCurr: 'Circuit / Fuse Current (A):',
+        btnTurnOn: 'Close Switch (1 / ON)',
+        btnTurnOff: 'Open Switch (0 / OFF)',
+        btnArcOn: 'Arc Chute: INSTALLED',
+        btnArcOff: 'Arc Chute: MISSING',
+        kSwState: 'Switch Contacts',
+        kSelectivity: 'Above Fuse Rating',
+        kDuty: 'Duty Suitability',
+        rightTitle: 'Switch Types, Ratings & Selection (1.3)',
+        thType: 'Switch Type',
+        thFeat: 'Construction & Application Notes (1.3.2 – 1.3.3)',
+        sCamT: 'Cam Switches',
+        sCamD: 'Grouped into SOC, S1B, S2B, and S3C frames; L and X series are designed as main panel switches, not recommended for motor control.',
+        sLeverT: 'Knife / Lever Switches',
+        sLeverD: 'Built on 2 mm DKP steel frame with silver double-blade contacts. Arc-chute units serve as load switches; non-chute units suit no-load/near-no-load switching.',
+        sMccbT: 'Compact Molded Case Breakers',
+        sMccbD: 'Protects motors, cables, and distribution boards via thermal/magnetic trip curve; operable from the front panel window.',
+        selTitle: 'Selection & Wiring Criteria (1.3.1 & 1.3.4)',
+        sel1: 'Above Fuse Rating: Switch ratings are chosen above circuit fuse ratings for longer service life.',
+        sel2: 'Heavy Conductor Termination: For L100 and above, use cable lugs or copper busbars with tight, non-protruding connections.',
+        sel3: 'Selection Criteria: Account for panel location/purpose, operating voltage, load current, protective measures, and project specs.',
+        footerNote: 'Section 1.3 Switch Recognition & Selection • Muhammet Cem UÇAR',
+        svgCompTitle: 'COMPONENT VIEW',
+        svgCircTitle: '3~ MAIN LINE SCHEMATIC',
+        svgLoadTxt: 'PANEL / LOAD LINE',
+        bOff: 'POS: 0 (OPEN)',
+        bOn: 'POS: 1 (CLOSED)',
+        cOpen: 'OPEN (0)',
+        cClosed: 'CLOSED (1)',
+        selOk: 'OK (Is ≥ If)',
+        selLow: 'LOW (Is < If)',
+        dutyOk: 'SUITABLE',
+        dutyWarn: 'MAIN BOARD TYPE (L/X)',
+        dutyArcWarn: 'NO ARC CHUTE (NO-LOAD)',
+        msgOff: '<strong>Switch Open (0):</strong> Three-phase contacts are open; no power reaches the load.',
+        msgOnOk: '<strong>Switch Closed (1):</strong> All three phases conduct simultaneously; switch rating exceeds circuit current and matches duty.',
+        msgSelWarn: '<strong>Warning — Switch Rated Below Circuit Current:</strong> Select switch current above the circuit fuse rating for longer durability.',
+        msgCamWarn: '<strong>Notice — L / X Series Cam Switch:</strong> L and X series cam switches are designed for main switchboards rather than motor control circuits.',
+        msgArcWarn: '<strong>Notice — Lever Switch Without Arc Chute:</strong> Lever switches without arc chutes should switch unloaded or near-no-load circuits rather than heavy loads.'
+      }
+    };
+
+    function setSwitchType(t) {
+      swType = t;
+      ['cam', 'lever', 'mccb'].forEach(id => {
+        document.getElementById('tab-' + id).classList.toggle('active', id === t);
+        document.getElementById('comp-' + id).style.display = id === t ? 'block' : 'none';
+      });
+      document.getElementById('btn-arc').style.display = t === 'lever' ? 'inline-block' : 'none';
+      updateSim();
+    }
+
+    function toggleSwitch() {
+      swClosed = !swClosed;
+      updateSim();
+    }
+
+    function toggleArc() {
+      arcChamberOn = !arcChamberOn;
+      updateSim();
+    }
+
+    function updateSim() {
+      const t = i18n[lang];
+      const selEl = document.getElementById('sel-model');
+      const opt = selEl.options[selEl.selectedIndex];
+      const modelCode = selEl.value;
+      const ratedA = parseFloat(opt.getAttribute('data-rate')) || 32;
+      const maxSec = opt.getAttribute('data-sec') || '6 mm²';
+      const loadA = parseFloat(document.getElementById('inp-load-a').value) || 0;
+
+      document.getElementById('schem-sw-tag').textContent = `${modelCode} • ${ratedA} A • ${maxSec}`;
+      document.getElementById('svg-sw-curr-txt').textContent = `I = ${loadA} A (In = ${ratedA} A)`;
+
+      const tBtn = document.getElementById('btn-toggle-sw');
+      tBtn.textContent = swClosed ? t.btnTurnOff : t.btnTurnOn;
+      tBtn.classList.toggle('on', swClosed);
+
+      const aBtn = document.getElementById('btn-arc');
+      aBtn.textContent = arcChamberOn ? t.btnArcOn : t.btnArcOff;
+      aBtn.classList.toggle('active', arcChamberOn);
+      document.getElementById('svg-arc-txt').textContent =
+        (lang === 'tr' ? 'ARK HÜCRESİ: ' : 'ARC CHUTE: ') + (arcChamberOn ? (lang === 'tr' ? 'VAR' : 'YES') : (lang === 'tr' ? 'YOK' : 'NO'));
+
+      // Komponent animasyonları
+      document.getElementById('cam-handle-rot').setAttribute('transform', swClosed ? 'rotate(60 115 124)' : 'rotate(0 115 124)');
+      document.getElementById('svg-cam-pos').textContent = swClosed ? '1 (ON)' : '0 (OFF)';
+      document.getElementById('lever-arm-rot').setAttribute('transform', swClosed ? 'rotate(-35 115 128)' : 'rotate(0 115 128)');
+
+      const mccbToggle = document.getElementById('mccb-toggle');
+      if (swClosed) {
+        mccbToggle.setAttribute('y', '54');
+        mccbToggle.setAttribute('fill', '#22c55e');
+      } else {
+        mccbToggle.setAttribute('y', '80');
+        mccbToggle.setAttribute('fill', '#ef4444');
+      }
+
+      // 3 Fazlı Şema Kontakları
+      const pairs = [
+        ['sw-c-r', 295, 'w-out-r', '#ef4444'],
+        ['sw-c-s', 345, 'w-out-s', '#f59e0b'],
+        ['sw-c-t', 395, 'w-out-t', '#a855f7']
+      ];
+      pairs.forEach(([lineId, x0, outId, col]) => {
+        const ln = document.getElementById(lineId);
+        const outLn = document.getElementById(outId);
+        if (swClosed) {
+          ln.setAttribute('x2', x0);
+          ln.setAttribute('y2', '96');
+          ln.setAttribute('stroke', '#4ade80');
+          outLn.setAttribute('stroke', col);
+        } else {
+          ln.setAttribute('x2', x0 - 13);
+          ln.setAttribute('y2', '92');
+          ln.setAttribute('stroke', '#f87171');
+          outLn.setAttribute('stroke', '#64748b');
+        }
+      });
+
+      const loadBox = document.getElementById('box-sw-load');
+      const loadTxt = document.getElementById('svg-sw-load-txt');
+      loadBox.setAttribute('stroke', swClosed ? '#4ade80' : '#64748b');
+      loadTxt.setAttribute('fill', swClosed ? '#4ade80' : '#cbd5e1');
+
+      // Uygunluk kontrolleri
+      const isAboveFuse = ratedA >= loadA;
+      const isLxCam = swType === 'cam' && (modelCode.startsWith('L') || modelCode.startsWith('X'));
+      const isUnchutedLever = swType === 'lever' && !arcChamberOn && loadA > 0;
+
+      document.getElementById('sw-badge').textContent = swClosed ? t.bOn : t.bOff;
+
+      const stSw = document.getElementById('st-sw');
+      stSw.textContent = swClosed ? t.cClosed : t.cOpen;
+      stSw.className = 'pill ' + (swClosed ? 'ok' : 'off');
+
+      const stSel = document.getElementById('st-sel');
+      stSel.textContent = isAboveFuse ? t.selOk : t.selLow;
+      stSel.className = 'pill ' + (isAboveFuse ? 'ok' : 'err');
+
+      const stDuty = document.getElementById('st-duty');
+      if (isLxCam) {
+        stDuty.textContent = t.dutyWarn;
+        stDuty.className = 'pill warn';
+      } else if (isUnchutedLever) {
+        stDuty.textContent = t.dutyArcWarn;
+        stDuty.className = 'pill warn';
+      } else {
+        stDuty.textContent = t.dutyOk;
+        stDuty.className = 'pill ok';
+      }
+
+      const fb = document.getElementById('sim-feedback');
+      if (!isAboveFuse) {
+        fb.className = 'feedback err';
+        fb.innerHTML = t.msgSelWarn;
+      } else if (isLxCam) {
+        fb.className = 'feedback warn';
+        fb.innerHTML = t.msgCamWarn;
+      } else if (isUnchutedLever && swClosed) {
+        fb.className = 'feedback warn';
+        fb.innerHTML = t.msgArcWarn;
+      } else if (swClosed) {
+        fb.className = 'feedback';
+        fb.innerHTML = t.msgOnOk;
+      } else {
+        fb.className = 'feedback';
+        fb.innerHTML = t.msgOff;
+      }
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      localStorage.setItem('panelSimLang', lang);
+      document.documentElement.lang = lang;
+      document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      const t = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      document.getElementById('svg-comp-title').textContent = t.svgCompTitle;
+      document.getElementById('svg-circ-title').textContent = t.svgCircTitle;
+      document.getElementById('svg-sw-load-txt').textContent = t.svgLoadTxt;
+      updateSim();
+    }
+
+    setLang(lang);
+  </script>
+</body>
+</html>
