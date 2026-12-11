@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1.1.5 Zaman Röleleri | Time Delay Relays Simulator (TR / EN)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .back-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .back-btn:hover { background: rgba(56, 189, 248, 0.2); }
+    .title-group span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .title-group h1 { font-size: 1.08rem; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.2rem;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent); color: #0f172a; }
+    main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 940px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+      gap: 0.5rem;
+    }
+    .panel-header h2 { font-size: 1.05rem; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+    @media (max-width: 520px) {
+      .mode-grid { grid-template-columns: 1fr; }
+    }
+    .mode-btn {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 0.58rem 0.7rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.15s;
+    }
+    .mode-btn:hover { border-color: var(--accent); }
+    .mode-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+    .sim-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .coil-btn {
+      padding: 0.7rem 1.15rem;
+      border-radius: 10px;
+      border: 2px solid var(--success);
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .coil-btn.energized {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+    .led-group {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .led-item { display: flex; align-items: center; gap: 0.35rem; }
+    .led {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #334155;
+      border: 1px solid #64748b;
+    }
+    .led.on-green { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .led.on-amber { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+    .sliders {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    @media (max-width: 520px) {
+      .sliders { grid-template-columns: 1fr; }
+    }
+    .s-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.82rem;
+    }
+    .s-card .s-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .progress-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+    }
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .bar-track {
+      height: 12px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      transition: width 0.08s linear;
+    }
+    .contacts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+    .c-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+    .c-box .lbl { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.35rem; }
+    .c-state {
+      display: inline-block;
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+    .st-closed { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .st-open { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .desc-box {
+      background: #0b1220;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    .rc-card {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1.05rem;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .rc-card h3 { font-size: 0.94rem; color: var(--accent); }
+    .formula-pill {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      background: #0b1220;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .ref-table th, .ref-table td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.6rem;
+      text-align: left;
+    }
+    .ref-table th { background: #162032; color: var(--accent); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: #0b1120;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="nav-left">
+        <a href="index.html" class="back-btn" data-i18n="backBtn">← Ana Sayfa</a>
+        <div class="title-group">
+          <span>MEGEP 522EE0068 • 1.1.5</span>
+          <h1 data-i18n="pageTitle">Zaman Röleleri (Time Delay Relays)</h1>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SOL PANEL: ZAMAN RÖLESİ SİMÜLATÖRÜ -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="simTitle">Çalışma Şekillerine Göre Simülasyon</h2>
+        <span class="badge" id="phase-badge">ENERJİSİZ</span>
+      </div>
+
+      <div class="mode-grid">
+        <button class="mode-btn active" id="m-ondelay" onclick="setTimerMode('ondelay')" data-i18n="mOnDelay">1. Çekmede Gecikmeli (RR)</button>
+        <button class="mode-btn" id="m-offdelay" onclick="setTimerMode('offdelay')" data-i18n="mOffDelay">2. Düşmede Gecikmeli (RM)</button>
+        <button class="mode-btn" id="m-flasher" onclick="setTimerMode('flasher')" data-i18n="mFlasher">3. Flaşör / Çift Zamanlı</button>
+        <button class="mode-btn" id="m-stardelta" onclick="setTimerMode('stardelta')" data-i18n="mStarDelta">4. Yıldız – Üçgen Geçiş</button>
+      </div>
+
+      <div class="sim-box">
+        <div class="top-bar">
+          <button class="coil-btn" id="btn-coil" onclick="toggleCoil()" data-i18n="btnEnergize">Bobine Enerji Ver (A1-A2)</button>
+          <div class="led-group">
+            <div class="led-item"><span class="led" id="led-coil"></span><span data-i18n="ledCoil">Bobin</span></div>
+            <div class="led-item"><span class="led" id="led-out"></span><span data-i18n="ledOut">Çıkış / Röle</span></div>
+          </div>
+        </div>
+
+        <div class="sliders">
+          <div class="s-card">
+            <div class="s-head"><span data-i18n="sTime1">Süre Ayarı (t1):</span><span id="val-t1" style="color:var(--accent);">3.0 sn</span></div>
+            <input type="range" id="rng-t1" min="1" max="8" step="0.5" value="3" oninput="updateTimeLabels()" />
+          </div>
+          <div class="s-card">
+            <div class="s-head"><span data-i18n="sTime2">İkinci Süre (t2 / Dönüş):</span><span id="val-t2" style="color:var(--warning);">2.0 sn</span></div>
+            <input type="range" id="rng-t2" min="1" max="6" step="0.5" value="2" oninput="updateTimeLabels()" />
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-labels">
+            <span id="timer-status-lbl">Beklemede</span>
+            <span id="elapsed-lbl">0.0 sn</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="contacts-grid" id="contacts-panel"></div>
+      </div>
+
+      <div class="desc-box" id="mode-desc"></div>
+    </section>
+
+    <!-- SAĞ PANEL: YAPISI, ÇEŞİTLERİ VE RC FORMÜLÜ -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="rightTitle">Yapım, Montaj ve RC Hesabı</h2>
+        <span class="badge">T = R × C</span>
+      </div>
+
+      <div class="rc-card">
+        <h3 data-i18n="rcTitle">Elektronik Zaman Rölesinde Süre Hesabı (1.1.5.3)</h3>
+        <p data-i18n="rcDesc">Elektronik zaman rölelerinde zaman gecikmesi direnç ve kondansatörün seri bağlanmasıyla elde edilir:</p>
+        <div><span class="formula-pill">T (saniye) = R (Ohm) × C (Farad)</span></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem; margin-top:0.25rem;">
+          <div>
+            <label style="font-size:0.78rem; color:var(--muted);" data-i18n="lblR">Direnç R (kΩ):</label>
+            <input type="number" id="inp-r" value="100" min="1" step="10" oninput="calcRC()" style="width:100%; margin-top:0.25rem; background:#162032; color:#fff; border:1px solid var(--border); border-radius:6px; padding:0.4rem;" />
+          </div>
+          <div>
+            <label style="font-size:0.78rem; color:var(--muted);" data-i18n="lblC">Kondansatör C (µF):</label>
+            <input type="number" id="inp-c" value="47" min="1" step="1" oninput="calcRC()" style="width:100%; margin-top:0.25rem; background:#162032; color:#fff; border:1px solid var(--border); border-radius:6px; padding:0.4rem;" />
+          </div>
+        </div>
+        <div id="rc-result" style="font-weight:700; color:#4ade80; margin-top:0.2rem;"></div>
+      </div>
+
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th data-i18n="thGrp">Sınıflandırma</th>
+            <th data-i18n="thDetail">Kitaptaki Başlık ve Özellikler</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong data-i18n="gStruct">Yapım Şekli</strong></td>
+            <td data-i18n="gStructD">Mekanik/pistonlu (düz ve ters), elektro-mekanik (senkron motorlu), elektronik/dijital, pnömatik (gecikme akümülatörlü) ve doğru akım zaman röleleri.</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="gMount">Montaj Şekli</strong></td>
+            <td data-i18n="gMountD">Pano içine (ray/zemin), pano yüzeyine, hem içe hem yüzeye veya kontaktör üzerine monte edilen tipler.</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="gTerms">Klemens Uçları</strong></td>
+            <td data-i18n="gTermsD">A1-A2 besleme; RR/RM tiplerde 1 (NK), 2 (besleme girişi), 3 (NA); RR-2R çift biriminde ayrıca 4, 5, 6 kontak uçları ve B1-B2 beslemesi.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footerNote">MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.1.5 Zaman Röleleri</span>
+  </footer>
+
+  <script>
+    let lang = localStorage.getItem('panelSimLang') || 'tr';
+    let mode = 'ondelay';
+    let coilOn = false;
+    let elapsed = 0;
+    let flashState = 't1'; // 't1' veya 't2'
+    let tickInterval = null;
+
+    const i18n = {
+      tr: {
+        backBtn: '← Ana Sayfa',
+        pageTitle: 'Zaman Röleleri (Time Delay Relays)',
+        simTitle: 'Çalışma Şekillerine Göre Simülasyon',
+        mOnDelay: '1. Çekmede Gecikmeli (RR)',
+        mOffDelay: '2. Düşmede Gecikmeli (RM)',
+        mFlasher: '3. Flaşör / Çift Zamanlı',
+        mStarDelta: '4. Yıldız – Üçgen Geçiş',
+        btnEnergize: 'Bobine Enerji Ver (A1-A2)',
+        btnDeenergize: 'Bobin Enerjisini Kes (OFF)',
+        ledCoil: 'Bobin',
+        ledOut: 'Çıkış / Röle',
+        sTime1: 'Süre Ayarı (t1):',
+        sTime2: 'İkinci Süre (t2 / Dönüş):',
+        rightTitle: 'Yapım, Montaj ve RC Hesabı',
+        rcTitle: 'Elektronik Zaman Rölesinde Süre Hesabı (1.1.5.3)',
+        rcDesc: 'Elektronik zaman rölelerinde zaman gecikmesi direnç ve kondansatörün seri bağlanmasıyla sağlanır:',
+        lblR: 'Direnç R (kΩ):',
+        lblC: 'Kondansatör C (µF):',
+        thGrp: 'Sınıflandırma',
+        thDetail: 'Kitaptaki Başlık ve Özellikler',
+        gStruct: 'Yapım Şekli',
+        gStructD: 'Mekanik/pistonlu (düz ve ters), elektro-mekanik (senkron motorlu), elektronik/dijital, pnömatik (gecikme akümülatörlü) ve DC zaman röleleri.',
+        gMount: 'Montaj Şekli',
+        gMountD: 'Pano içine (ray veya zemine), pano yüzeyine, hem içe hem yüzeye veya kontaktör üzerine monte edilen tipler.',
+        gTerms: 'Klemens Uçları',
+        gTermsD: 'A1-A2 besleme; RR/RM tiplerde 1 (NK), 2 (besleme girişi), 3 (NA); RR-2R çift biriminde ayrıca 4, 5, 6 uçları ve B1-B2 beslemesi.',
+        footerNote: 'MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.1.5 Zaman Röleleri',
+        stIdle: 'Enerjisiz / Beklemede',
+        stCountingOn: 't1 Süresi Sayılıyor (Çekme Gecikmesi)...',
+        stPulled: 'Röle Çekili (Enerji Kesilene Kadar Korur)',
+        stCountingOff: 'Enerji Kesildi — t1 Düşme Süresi Sayılıyor...',
+        stFlash1: 'Çift Zamanlı / Flaşör: t1 Süresi Aktif',
+        stFlash2: 'Çift Zamanlı / Flaşör: t2 Süresi Aktif',
+        stStar: 'Yıldız (Y) Bağlantı Aktif — t1 Sayılıyor...',
+        stDead: 'Faz Kısa Devresini Önleme Beklemesi (0.035–0.1 sn)',
+        stDelta: 'Üçgen (Δ) Bağlantı Aktif',
+        closedLbl: 'KAPALI',
+        openLbl: 'AÇIK',
+        descOn: '<strong>Çekmede Gecikmeli (RR):</strong> Bobine enerji verildiğinde t1 süresi saymaya başlar; süre sonunda röle çeker ve enerji kesilene kadar konumunu korur.',
+        descOff: '<strong>Düşmede Gecikmeli (RM):</strong> Enerji verildiğinde röle çeker; bobin enerjisi kesildiğinde ayarlanan süre sonunda normal konumuna döner.',
+        descFlash: '<strong>Flaşör / Çift Zamanlı:</strong> Bobin enerjili kaldıkça t1 ve t2 süreleri sırayla işler ve kontak konumları periyodik olarak tekrarlanır.',
+        descStarDelta: '<strong>Yıldız – Üçgen Zaman Rölesi:</strong> Önce yıldız (Y) bağlantıyı sağlar, t1 sonunda çok kısa bir bekleme (0,035–0,1 sn) ile fazlar arası kısa devreyi önleyip üçgen (Δ) bağlantıya geçirir.'
+      },
+      en: {
+        backBtn: '← Home Portal',
+        pageTitle: 'Time Delay Relays (Zaman Röleleri)',
+        simTitle: 'Simulation by Operating Mode',
+        mOnDelay: '1. On-Delay Timer (RR)',
+        mOffDelay: '2. Off-Delay Timer (RM)',
+        mFlasher: '3. Flasher / Dual-Time',
+        mStarDelta: '4. Star – Delta Transition',
+        btnEnergize: 'Energize Coil (A1-A2)',
+        btnDeenergize: 'De-energize Coil (OFF)',
+        ledCoil: 'Coil',
+        ledOut: 'Output / Relay',
+        sTime1: 'Time Setting (t1):',
+        sTime2: 'Second Time (t2 / Return):',
+        rightTitle: 'Construction, Mounting & RC Formula',
+        rcTitle: 'Electronic Timer Delay Calculation (1.1.5.3)',
+        rcDesc: 'In electronic timers, time delay is obtained by connecting a resistor and capacitor in series:',
+        lblR: 'Resistor R (kΩ):',
+        lblC: 'Capacitor C (µF):',
+        thGrp: 'Category',
+        thDetail: 'Curriculum Details & Characteristics',
+        gStruct: 'By Construction',
+        gStructD: 'Mechanical/piston (direct & reverse), electromechanical (synchronous motor), electronic/digital, pneumatic (accumulator), and DC timers.',
+        gMount: 'By Mounting',
+        gMountD: 'Mounted inside panel (DIN rail/base), on panel surface, dual-mount, or mounted directly onto a contactor.',
+        gTerms: 'Terminal Markings',
+        gTermsD: 'A1-A2 supply; RR/RM use 1 (NC), 2 (common supply), 3 (NO); RR-2R dual unit adds 4, 5, 6 terminals and B1-B2 supply.',
+        footerNote: 'MEGEP "Preparing the Panel for Assembly" (522EE0068) • Section 1.1.5 Time Delay Relays',
+        stIdle: 'De-energized / Idle',
+        stCountingOn: 'Counting t1 (On-Delay)...',
+        stPulled: 'Relay Energized (Held Until Power Cut)',
+        stCountingOff: 'Power Cut — Counting Off-Delay...',
+        stFlash1: 'Dual-Time / Flasher: t1 Interval Active',
+        stFlash2: 'Dual-Time / Flasher: t2 Interval Active',
+        stStar: 'Star (Y) Contactor Active — Counting t1...',
+        stDead: 'Inter-Phase Short-Circuit Prevention Gap (0.035–0.1 s)',
+        stDelta: 'Delta (Δ) Contactor Active',
+        closedLbl: 'CLOSED',
+        openLbl: 'OPEN',
+        descOn: '<strong>On-Delay Timer (RR):</strong> Starts counting t1 when the coil is energized; pulls in at the end of t1 and holds until power is removed.',
+        descOff: '<strong>Off-Delay Timer (RM):</strong> Pulls in when energized; once coil power is cut, returns to normal state after the set delay.',
+        descFlash: '<strong>Flasher / Dual-Time:</strong> Alternates between t1 and t2 intervals repeatedly as long as the coil remains energized.',
+        descStarDelta: '<strong>Star – Delta Timer:</strong> Starts in Star (Y), then after t1 switches to Delta (Δ) with a brief dead-time (0.035–0.1 s) to prevent phase-to-phase short circuit.'
+      }
+    };
+
+    function getT1() { return parseFloat(document.getElementById('rng-t1').value); }
+    function getT2() { return parseFloat(document.getElementById('rng-t2').value); }
+
+    function updateTimeLabels() {
+      document.getElementById('val-t1').textContent = getT1().toFixed(1) + ' sn';
+      document.getElementById('val-t2').textContent = getT2().toFixed(1) + ' sn';
+    }
+
+    function setTimerMode(m) {
+      mode = m;
+      ['ondelay', 'offdelay', 'flasher', 'stardelta'].forEach(k => {
+        document.getElementById('m-' + k).classList.toggle('active', k === m);
+      });
+      coilOn = false;
+      elapsed = 0;
+      flashState = 't1';
+      renderState();
+    }
+
+    function toggleCoil() {
+      coilOn = !coilOn;
+      if (mode === 'ondelay' || mode === 'stardelta') {
+        elapsed = 0;
+      } else if (mode === 'offdelay') {
+        elapsed = coilOn ? 0 : getT1();
+      } else if (mode === 'flasher') {
+        elapsed = 0;
+        flashState = 't1';
+      }
+      renderState();
+    }
+
+    function renderContacts(items) {
+      const t = i18n[lang];
+      document.getElementById('contacts-panel').innerHTML = items.map(it => `
+        <div class="c-box">
+          <div class="lbl">${it.label}</div>
+          <span class="c-state ${it.closed ? 'st-closed' : 'st-open'}">${it.closed ? t.closedLbl : t.openLbl}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderState() {
+      const t = i18n[lang];
+      const t1 = getT1();
+      const t2 = getT2();
+      const cBtn = document.getElementById('btn-coil');
+      cBtn.textContent = coilOn ? t.btnDeenergize : t.btnEnergize;
+      cBtn.classList.toggle('energized', coilOn);
+
+      document.getElementById('led-coil').className = 'led' + (coilOn ? ' on-green' : '');
+      document.getElementById('mode-desc').innerHTML =
+        mode === 'ondelay' ? t.descOn :
+        mode === 'offdelay' ? t.descOff :
+        mode === 'flasher' ? t.descFlash : t.descStarDelta;
+
+      let outActive = false;
+      let pct = 0;
+      let statusTxt = t.stIdle;
+      let badgeTxt = t.stIdle;
+      let contacts = [];
+
+      if (mode === 'ondelay') {
+        if (coilOn) {
+          if (elapsed < t1) {
+            pct = (elapsed / t1) * 100;
+            statusTxt = t.stCountingOn;
+            badgeTxt = `${elapsed.toFixed(1)} / ${t1.toFixed(1)} sn`;
+          } else {
+            outActive = true;
+            pct = 100;
+            statusTxt = t.stPulled;
+            badgeTxt = t.closedLbl;
+          }
+        } else {
+          pct = 0;
+          statusTxt = t.stIdle;
+        }
+        contacts = [
+          { label: 'NO (2 - 3)', closed: outActive },
+          { label: 'NC (2 - 1)', closed: !outActive }
+        ];
+      } else if (mode === 'offdelay') {
+        if (coilOn) {
+          outActive = true;
+          pct = 100;
+          statusTxt = t.stPulled;
+          badgeTxt = t.closedLbl;
+        } else if (elapsed > 0) {
+          outActive = true;
+          pct = (elapsed / t1) * 100;
+          statusTxt = t.stCountingOff;
+          badgeTxt = `${elapsed.toFixed(1)} sn`;
+        } else {
+          outActive = false;
+          pct = 0;
+          statusTxt = t.stIdle;
+        }
+        contacts = [
+          { label: 'NO (2 - 3)', closed: outActive },
+          { label: 'NC (2 - 1)', closed: !outActive }
+        ];
+      } else if (mode === 'flasher') {
+        if (coilOn) {
+          const activeDur = flashState === 't1' ? t1 : t2;
+          outActive = flashState === 't1';
+          pct = Math.min(100, (elapsed / activeDur) * 100);
+          statusTxt = flashState === 't1' ? t.stFlash1 : t.stFlash2;
+          badgeTxt = `${flashState.toUpperCase()} (${elapsed.toFixed(1)}/${activeDur.toFixed(1)}s)`;
+        } else {
+          pct = 0;
+          statusTxt = t.stIdle;
+        }
+        contacts = [
+          { label: 'NO (2 - 3)', closed: outActive },
+          { label: 'NC (2 - 1)', closed: !outActive }
+        ];
+      } else if (mode === 'stardelta') {
+        let starClosed = false;
+        let deltaClosed = false;
+        if (coilOn) {
+          if (elapsed < t1) {
+            starClosed = true;
+            outActive = true;
+            pct = (elapsed / t1) * 100;
+            statusTxt = t.stStar;
+            badgeTxt = 'YILDIZ (Y)';
+          } else if (elapsed < t1 + 0.15) {
+            outActive = false;
+            pct = 100;
+            statusTxt = t.stDead;
+            badgeTxt = 'GEÇİŞ (0.035–0.1s)';
+          } else {
+            deltaClosed = true;
+            outActive = true;
+            pct = 100;
+            statusTxt = t.stDelta;
+            badgeTxt = 'ÜÇGEN (Δ)';
+          }
+        } else {
+          statusTxt = t.stIdle;
+        }
+        contacts = [
+          { label: 'Yıldız (Y) Kontak', closed: starClosed },
+          { label: 'Üçgen (Δ) Kontak', closed: deltaClosed }
+        ];
+      }
+
+      document.getElementById('led-out').className = 'led' + (outActive ? ' on-amber' : '');
+      document.getElementById('phase-badge').textContent = badgeTxt;
+      document.getElementById('timer-status-lbl').textContent = statusTxt;
+      document.getElementById('elapsed-lbl').textContent = elapsed.toFixed(1) + ' sn';
+      document.getElementById('progress-bar').style.width = pct + '%';
+      renderContacts(contacts);
+    }
+
+    function stepTimer() {
+      const dt = 0.1;
+      const t1 = getT1();
+      const t2 = getT2();
+
+      if (mode === 'ondelay' && coilOn && elapsed < t1) {
+        elapsed = Math.min(t1, elapsed + dt);
+        renderState();
+      } else if (mode === 'offdelay' && !coilOn && elapsed > 0) {
+        elapsed = Math.max(0, elapsed - dt);
+        renderState();
+      } else if (mode === 'flasher' && coilOn) {
+        elapsed += dt;
+        const limit = flashState === 't1' ? t1 : t2;
+        if (elapsed >= limit) {
+          elapsed = 0;
+          flashState = flashState === 't1' ? 't2' : 't1';
+        }
+        renderState();
+      } else if (mode === 'stardelta' && coilOn && elapsed < t1 + 0.2) {
+        elapsed = Math.min(t1 + 0.2, elapsed + dt);
+        renderState();
+      }
+    }
+
+    function calcRC() {
+      const rKohm = parseFloat(document.getElementById('inp-r').value) || 0;
+      const cUf = parseFloat(document.getElementById('inp-c').value) || 0;
+      const tSec = (rKohm * 1000) * (cUf * 1e-6);
+      const prefix = lang === 'tr' ? 'Hesaplanan Süre (T = R × C): ' : 'Calculated Delay (T = R × C): ';
+      document.getElementById('rc-result').textContent = prefix + tSec.toFixed(3) + (lang === 'tr' ? ' saniye' : ' seconds');
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      localStorage.setItem('panelSimLang', lang);
+      document.documentElement.lang = lang;
+      document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      const t = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      updateTimeLabels();
+      calcRC();
+      renderState();
+    }
+
+    updateTimeLabels();
+    setLang(lang);
+    tickInterval = setInterval(stepTimer, 100);
+  </script>
+</body>
+</html>
