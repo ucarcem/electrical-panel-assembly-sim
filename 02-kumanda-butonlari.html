@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1.1.2 Kumanda Butonları | Control Pushbuttons Simulator (TR / EN)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .back-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+    }
+    .title-group span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .title-group h1 { font-size: 1.08rem; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.2rem;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent); color: #0f172a; }
+    main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 920px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+      gap: 0.5rem;
+    }
+    .panel-header h2 { font-size: 1.05rem; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .btn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .type-btn {
+      text-align: left;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      transition: 0.18s;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .type-btn:hover { border-color: var(--accent); }
+    .type-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .type-tag {
+      font-size: 0.72rem;
+      padding: 0.18rem 0.5rem;
+      border-radius: 6px;
+      background: #0b1220;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .sim-stage {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+    .action-area {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      width: 100%;
+    }
+    .act-btn {
+      padding: 0.8rem 1.35rem;
+      border-radius: 12px;
+      border: 2px solid var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      user-select: none;
+      transition: 0.15s;
+    }
+    .act-btn:active, .act-btn.engaged {
+      transform: scale(0.97);
+      background: var(--accent);
+      color: #0f172a;
+    }
+    .act-btn.secondary {
+      border-color: var(--warning);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+    }
+    .act-btn.secondary.engaged {
+      background: var(--warning);
+      color: #0f172a;
+    }
+    .contacts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.75rem;
+      width: 100%;
+    }
+    .c-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem;
+      text-align: center;
+    }
+    .c-box .c-title { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem; }
+    .c-box .c-val {
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      display: inline-block;
+    }
+    .closed { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .open { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .desc-card {
+      background: #0b1220;
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+    .desc-card strong { color: var(--text); }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .meta-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: #0b1120;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="nav-left">
+        <a href="index.html" class="back-btn" data-i18n="backBtn">← Ana Sayfa</a>
+        <div class="title-group">
+          <span>MEGEP 522EE0068 • 1.1.2</span>
+          <h1 data-i18n="pageTitle">Kumanda Butonları ve Sembolleri</h1>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="listTitle">Buton Çeşitleri (1.1.2.2 & Tablo 1.2)</h2>
+        <span class="badge" data-i18n="listBadge">6 Tip</span>
+      </div>
+      <div class="btn-list" id="btn-menu"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 id="active-title">Normalde Açık Buton (Start)</h2>
+        <span class="badge" id="active-mode-badge">Ani Temaslı (NO)</span>
+      </div>
+
+      <div class="sim-stage">
+        <svg viewBox="0 0 360 170" style="width:100%; max-width:360px; height:auto;" aria-label="Pushbutton Contact Schematic">
+          <!-- Üst ve Alt Hatlar -->
+          <line x1="90" y1="20" x2="90" y2="52" stroke="#94a3b8" stroke-width="3.5" />
+          <line x1="90" y1="118" x2="90" y2="150" stroke="#94a3b8" stroke-width="3.5" />
+          <circle cx="90" cy="52" r="5" fill="#38bdf8" />
+          <circle cx="90" cy="118" r="5" fill="#38bdf8" />
+
+          <!-- Kontak 1 Hareketli Kol -->
+          <line id="svg-c1" x1="90" y1="118" x2="64" y2="60" stroke="#4ade80" stroke-width="4.5" stroke-linecap="round" />
+
+          <!-- İkinci Kontak (İki Yollu Modda Görünür) -->
+          <g id="svg-c2-group" style="display:none;">
+            <line x1="250" y1="20" x2="250" y2="52" stroke="#94a3b8" stroke-width="3.5" />
+            <line x1="250" y1="118" x2="250" y2="150" stroke="#94a3b8" stroke-width="3.5" />
+            <circle cx="250" cy="52" r="5" fill="#38bdf8" />
+            <circle cx="250" cy="118" r="5" fill="#38bdf8" />
+            <line id="svg-c2" x1="250" y1="118" x2="250" y2="56" stroke="#4ade80" stroke-width="4.5" stroke-linecap="round" />
+          </g>
+
+          <!-- Mekanik Bağlantı Çizgisi -->
+          <line id="svg-mech-line" x1="77" y1="85" x2="185" y2="85" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="6,4" />
+          <text id="svg-act-label" x="200" y="90" fill="#fbbf24" font-size="14" font-weight="800">E (Basmalı)</text>
+        </svg>
+
+        <div class="action-area" id="action-controls"></div>
+
+        <div class="contacts-grid" id="contacts-status"></div>
+      </div>
+
+      <div class="desc-card" id="desc-box"></div>
+
+      <div class="meta-row" id="meta-tags"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footerNote">MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.1.2 Kumanda Butonları</span>
+  </footer>
+
+  <script>
+    let lang = localStorage.getItem('panelSimLang') || 'tr';
+    let selectedId = 'no';
+    let pressedState = false;
+    let latchedState = false;
+
+    const buttonTypes = [
+      {
+        id: 'no',
+        trName: 'Bir Yollu Start Butonu (Normalde Açık)',
+        enName: 'Single-Way Start Pushbutton (Normally Open)',
+        trTag: 'Start • NO',
+        enTag: 'Start • NO',
+        trMode: 'Ani Temaslı (NO)',
+        enMode: 'Momentary (NO)',
+        latch: false,
+        twoWay: false,
+        defaultClosed1: false,
+        trMeta: ['1 Konumlu', 'Ani Temaslı', 'Başlatma (Start)'],
+        enMeta: ['1-Position', 'Momentary', 'Start Circuit'],
+        trDesc: '<strong>Start Butonu:</strong> Kontağı normalde açıktır. Basıldığında kapanır, el çekildiğinde yay etkisiyle hemen eski açık konumuna döner.',
+        enDesc: '<strong>Start Pushbutton:</strong> Normally open contact. Closes when pressed and immediately returns to open when released.'
+      },
+      {
+        id: 'nc',
+        trName: 'Bir Yollu Stop Butonu (Normalde Kapalı)',
+        enName: 'Single-Way Stop Pushbutton (Normally Closed)',
+        trTag: 'Stop • NC',
+        enTag: 'Stop • NC',
+        trMode: 'Ani Temaslı (NC)',
+        enMode: 'Momentary (NC)',
+        latch: false,
+        twoWay: false,
+        defaultClosed1: true,
+        trMeta: ['1 Konumlu', 'Ani Temaslı', 'Durdurma (Stop)'],
+        enMeta: ['1-Position', 'Momentary', 'Stop Circuit'],
+        trDesc: '<strong>Stop Butonu:</strong> Kontağı normalde kapalıdır. Basıldığında açılır ve basılı kaldığı sürece açık kalır; bırakılınca tekrar kapanır.',
+        enDesc: '<strong>Stop Pushbutton:</strong> Normally closed contact. Opens when pressed and re-closes as soon as the button is released.'
+      },
+      {
+        id: 'pull',
+        trName: 'Çekmeli Kilitlemesiz Anahtar',
+        enName: 'Pull-Type Non-Latched Switch',
+        trTag: 'Çekmeli • NO',
+        enTag: 'Pull • NO',
+        trMode: 'Çekmeli Ani Temas',
+        enMode: 'Pull Momentary',
+        latch: false,
+        twoWay: false,
+        defaultClosed1: false,
+        trMeta: ['Çekmeli Hareket', 'Kilitlemesiz', 'Tablo 1.2 (2)'],
+        enMeta: ['Pull Action', 'Non-Latched', 'Table 1.2 (2)'],
+        trDesc: '<strong>Çekmeli Kilitlemesiz Anahtar:</strong> Çekme etkisiyle kontak durumunu değiştirir, etki kalktığında kilitleme olmadan normal konumuna döner.',
+        enDesc: '<strong>Pull Non-Latched Switch:</strong> Changes contact state when pulled and returns to its normal state without latching once released.'
+      },
+      {
+        id: 'twoway',
+        trName: 'İki Yollu Buton (NC Üstte + NO Altta)',
+        enName: 'Two-Way Pushbutton (NC + NO)',
+        trTag: 'Jog • NC+NO',
+        enTag: 'Jog • NC+NO',
+        trMode: 'İki Yollu Ani Temas',
+        enMode: 'Two-Way Momentary',
+        latch: false,
+        twoWay: true,
+        defaultClosed1: true,
+        defaultClosed2: false,
+        trMeta: ['2 Konumlu Kontak', 'Kesikli (Jog) Çalışma', 'NC Üstte / NO Altta'],
+        enMeta: ['Dual Contact', 'Jog Operation', 'NC Top / NO Bottom'],
+        trDesc: '<strong>İki Yollu Buton:</strong> Normalde kapalı (Stop) ve normalde açık (Start) iki kontağı vardır. Basıldığında kapalı kontak açılır, açık kontak kapanır; kesikli (jog) çalıştırmaya uygundur.',
+        enDesc: '<strong>Two-Way Pushbutton:</strong> Combines an NC contact (stop) and an NO contact (start). Pressing opens NC and closes NO; suitable for jog operation.'
+      },
+      {
+        id: 'detent',
+        trName: 'Kenetleme Kontakllı Buton (Elle Bastırmalı)',
+        enName: 'Detent / Latching Contact Pushbutton',
+        trTag: 'Kenetlemeli',
+        enTag: 'Detent Latch',
+        trMode: 'Kenetlemeli (Kalıcı)',
+        enMode: 'Detent Maintained',
+        latch: true,
+        twoWay: false,
+        defaultClosed1: false,
+        trMeta: ['Kalıcı / Kenetlemeli', 'Elle Bastırma', 'Tablo 1.2 (5)'],
+        enMeta: ['Maintained / Detent', 'Manual Press', 'Table 1.2 (5)'],
+        trDesc: '<strong>Kenetleme Kontakllı Buton:</strong> Elle bastırıldığında kenetlenerek yeni konumda kalır; tekrar işlem yapılana kadar durumunu korur.',
+        enDesc: '<strong>Detent Contact Pushbutton:</strong> Latches into its switched state when pressed and holds it until reset.'
+      },
+      {
+        id: 'rotary',
+        trName: 'Dönmeli / Anahtarlı Kalıcı Tip',
+        enName: 'Rotary / Key-Operated Maintained Switch',
+        trTag: 'Kalıcı • Çevirmeli',
+        enTag: 'Maintained • Rotary',
+        trMode: 'Kalıcı Konum (0 ↔ 1)',
+        enMode: 'Maintained (0 ↔ 1)',
+        latch: true,
+        twoWay: true,
+        defaultClosed1: true,
+        defaultClosed2: false,
+        trMeta: ['Kalıcı Tip', 'Çevirmeli / Anahtarlı', 'Yetkisiz Kullanım Önleme'],
+        enMeta: ['Maintained Type', 'Rotary / Key Lock', 'Access Control'],
+        trDesc: '<strong>Kalıcı Tip (Çevirmeli / Anahtarlı):</strong> Çevrildiğinde kontaklar yeni konumda kalır; normal konuma dönmesi için sıfır konumuna geri alınmalıdır. Anahtarlı tipler yetkisiz kullanımı önler.',
+        enDesc: '<strong>Maintained Rotary / Key Switch:</strong> Stays in the switched position after turning until returned to 0. Key-operated types prevent unauthorized use.'
+      }
+    ];
+
+    const i18n = {
+      tr: {
+        backBtn: '← Ana Sayfa',
+        pageTitle: 'Kumanda Butonları ve Sembolleri',
+        listTitle: 'Buton Çeşitleri (1.1.2.2 & Tablo 1.2)',
+        listBadge: '6 Tip',
+        footerNote: 'MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.1.2 Kumanda Butonları',
+        holdBtn: 'Butona Basılı Tut',
+        releaseBtn: 'Bırak',
+        toggleBtn: 'Konum Değiştir (Bas / Çevir)',
+        resetBtn: 'Sıfır Konumuna Al (0)',
+        closedTxt: 'KAPALI (1)',
+        openTxt: 'AÇIK (0)',
+        c1Lbl: 'Kontak 1',
+        c2Lbl: 'Kontak 2 (Yardımcı / NO)'
+      },
+      en: {
+        backBtn: '← Home Portal',
+        pageTitle: 'Control Pushbuttons & Symbols',
+        listTitle: 'Pushbutton Types (1.1.2.2 & Table 1.2)',
+        listBadge: '6 Types',
+        footerNote: 'MEGEP "Preparing the Panel for Assembly" (522EE0068) • Section 1.1.2 Control Pushbuttons',
+        holdBtn: 'Press & Hold Button',
+        releaseBtn: 'Release',
+        toggleBtn: 'Toggle Position (Press / Turn)',
+        resetBtn: 'Return to Neutral (0)',
+        closedTxt: 'CLOSED (1)',
+        openTxt: 'OPEN (0)',
+        c1Lbl: 'Contact 1',
+        c2Lbl: 'Contact 2 (Auxiliary / NO)'
+      }
+    };
+
+    function renderMenu() {
+      const menu = document.getElementById('btn-menu');
+      menu.innerHTML = '';
+      buttonTypes.forEach(item => {
+        const b = document.createElement('button');
+        b.className = 'type-btn' + (item.id === selectedId ? ' active' : '');
+        b.onclick = () => {
+          selectedId = item.id;
+          pressedState = false;
+          latchedState = false;
+          renderAll();
+        };
+        const title = lang === 'tr' ? item.trName : item.enName;
+        const tag = lang === 'tr' ? item.trTag : item.enTag;
+        b.innerHTML = `<span>${title}</span><span class="type-tag">${tag}</span>`;
+        menu.appendChild(b);
+      });
+    }
+
+    function getContactStates(item) {
+      const active = item.latch ? latchedState : pressedState;
+      const c1 = item.defaultClosed1 ? !active : active;
+      const c2 = item.twoWay ? (item.defaultClosed2 ? !active : active) : null;
+      return { c1, c2, active };
+    }
+
+    function renderStage(item) {
+      const t = i18n[lang];
+      document.getElementById('active-title').textContent = lang === 'tr' ? item.trName : item.enName;
+      document.getElementById('active-mode-badge').textContent = lang === 'tr' ? item.trMode : item.enMode;
+      document.getElementById('desc-box').innerHTML = lang === 'tr' ? item.trDesc : item.enDesc;
+
+      const metaArr = lang === 'tr' ? item.trMeta : item.enMeta;
+      document.getElementById('meta-tags').innerHTML = metaArr
+        .map(m => `<span class="meta-pill">${m}</span>`).join('');
+
+      const { c1, c2, active } = getContactStates(item);
+
+      // SVG güncelleme
+      const c1Line = document.getElementById('svg-c1');
+      if (c1) {
+        c1Line.setAttribute('x2', '90');
+        c1Line.setAttribute('y2', '54');
+        c1Line.setAttribute('stroke', '#4ade80');
+      } else {
+        c1Line.setAttribute('x2', '62');
+        c1Line.setAttribute('y2', '64');
+        c1Line.setAttribute('stroke', '#f87171');
+      }
+
+      const c2Group = document.getElementById('svg-c2-group');
+      if (item.twoWay) {
+        c2Group.style.display = 'block';
+        const c2Line = document.getElementById('svg-c2');
+        if (c2) {
+          c2Line.setAttribute('x2', '250');
+          c2Line.setAttribute('y2', '54');
+          c2Line.setAttribute('stroke', '#4ade80');
+        } else {
+          c2Line.setAttribute('x2', '222');
+          c2Line.setAttribute('y2', '64');
+          c2Line.setAttribute('stroke', '#f87171');
+        }
+      } else {
+        c2Group.style.display = 'none';
+      }
+
+      const mechY = active ? 96 : 82;
+      document.getElementById('svg-mech-line').setAttribute('y1', mechY);
+      document.getElementById('svg-mech-line').setAttribute('y2', mechY);
+      document.getElementById('svg-act-label').textContent =
+        item.id === 'rotary' ? (lang === 'tr' ? 'Çevirmeli (Kalıcı)' : 'Rotary (Maintained)') :
+        item.id === 'pull' ? (lang === 'tr' ? 'Çekmeli' : 'Pull Action') :
+        (lang === 'tr' ? 'E (Basmalı)' : 'E (Push)');
+
+      // Aksiyon butonları
+      const actArea = document.getElementById('action-controls');
+      if (!item.latch) {
+        actArea.innerHTML = `
+          <button class="act-btn ${pressedState ? 'engaged' : ''}"
+            onmousedown="pressedState=true; renderStage(getCurrent());"
+            onmouseup="pressedState=false; renderStage(getCurrent());"
+            onmouseleave="if(pressedState){pressedState=false; renderStage(getCurrent());}"
+            ontouchstart="event.preventDefault(); pressedState=true; renderStage(getCurrent());"
+            ontouchend="pressedState=false; renderStage(getCurrent());">
+            ${pressedState ? t.releaseBtn : t.holdBtn}
+          </button>
+        `;
+      } else {
+        actArea.innerHTML = `
+          <button class="act-btn ${latchedState ? 'engaged' : ''}"
+            onclick="latchedState=!latchedState; renderStage(getCurrent());">
+            ${t.toggleBtn}
+          </button>
+          <button class="act-btn secondary"
+            onclick="latchedState=false; renderStage(getCurrent());">
+            ${t.resetBtn}
+          </button>
+        `;
+      }
+
+      // Kontak durum kutuları
+      const statusGrid = document.getElementById('contacts-status');
+      let html = `
+        <div class="c-box">
+          <div class="c-title">${t.c1Lbl}</div>
+          <span class="c-val ${c1 ? 'closed' : 'open'}">${c1 ? t.closedTxt : t.openTxt}</span>
+        </div>
+      `;
+      if (item.twoWay) {
+        html += `
+          <div class="c-box">
+            <div class="c-title">${t.c2Lbl}</div>
+            <span class="c-val ${c2 ? 'closed' : 'open'}">${c2 ? t.closedTxt : t.openTxt}</span>
+          </div>
+        `;
+      }
+      statusGrid.innerHTML = html;
+    }
+
+    function getCurrent() {
+      return buttonTypes.find(x => x.id === selectedId) || buttonTypes[0];
+    }
+
+    function renderAll() {
+      document.documentElement.lang = lang;
+      document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+      });
+      renderMenu();
+      renderStage(getCurrent());
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      localStorage.setItem('panelSimLang', lang);
+      renderAll();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
