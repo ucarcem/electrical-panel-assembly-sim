@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1.4 Motor Devrelerinde Sigorta ve Termik Seçimi | Motor Fuse & Thermal Overload Selection (TR / EN)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .back-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .back-btn:hover { background: rgba(56, 189, 248, 0.2); }
+    .title-group span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .title-group h1 { font-size: 1.08rem; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.2rem;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent); color: #0f172a; }
+    main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 940px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+      gap: 0.5rem;
+    }
+    .panel-header h2 { font-size: 1.05rem; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .sim-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .schem-box {
+      background: #070d18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .schem-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    @media (max-width: 520px) {
+      .ctrl-grid { grid-template-columns: 1fr; }
+    }
+    .s-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.82rem;
+    }
+    .s-card label {
+      display: block;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.74rem;
+      margin-bottom: 0.3rem;
+    }
+    select, input[type="range"] {
+      width: 100%;
+      margin-top: 0.25rem;
+      accent-color: var(--accent);
+    }
+    select {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .action-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .act-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--warning);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .act-btn.danger {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+    }
+    .act-btn.reset {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+    }
+    .status-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+    @media (max-width: 540px) {
+      .status-row { grid-template-columns: 1fr; }
+    }
+    .st-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+    .st-card .k { color: var(--muted); font-size: 0.72rem; margin-bottom: 0.25rem; }
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.76rem;
+    }
+    .ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .err { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .warn { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .feedback {
+      background: #0b1220;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    .feedback.warn { border-left-color: var(--warning); background: rgba(245, 158, 11, 0.08); }
+    .feedback.err { border-left-color: var(--danger); background: rgba(239, 68, 68, 0.12); }
+    .rec-card {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.84rem;
+    }
+    .rec-card h3 { font-size: 0.94rem; color: var(--accent); }
+    .rec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+    }
+    .rec-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.7rem;
+    }
+    .rec-item small { display: block; color: var(--muted); font-size: 0.72rem; }
+    .rec-item strong { color: #e2e8f0; font-size: 0.86rem; }
+    .info-card {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .info-card h3 { font-size: 0.94rem; color: var(--accent); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: #0b1120;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="nav-left">
+        <a href="index.html" class="back-btn" data-i18n="backBtn">← Ana Sayfa</a>
+        <div class="title-group">
+          <span>MEGEP 522EE0068 • 1.4</span>
+          <h1 data-i18n="pageTitle">Motor Devrelerinde Sigorta ve Termik Seçimi</h1>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button type="button" class="lang-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+        <button type="button" class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SOL PANEL: SİGORTA + KONTAKTÖR + TERMİK ÜÇLÜSÜ ŞEMASI VE DENEYİ -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="simTitle">Sigorta + Kontaktör + Termik Kombinasyonu</h2>
+        <span class="badge" id="comb-badge">SİSTEM SAĞLAM</span>
+      </div>
+
+      <div class="sim-box">
+        <!-- SERİ MOTOR KORUMA DEVRE ŞEMASI (SİGORTA -> K1 -> TERMİK -> MOTOR) -->
+        <div class="schem-box">
+          <div class="schem-head">
+            <span data-i18n="schemTitle">Motor Ana Devre Şeması: Sigorta → Kontaktör → Termik → Motor</span>
+            <span id="schem-motor-tag" style="color:#4ade80;">7.5 kW • 15.6 A</span>
+          </div>
+          <svg viewBox="0 0 460 195" style="width:100%; height:auto;" aria-label="Motor Fuse, Contactor and Thermal Overload Schematic">
+            <!-- Besleme Fazları -->
+            <text x="155" y="16" text-anchor="middle" fill="#fca5a5" font-size="9.5" font-weight="800">R / L1</text>
+            <text x="230" y="16" text-anchor="middle" fill="#fde68a" font-size="9.5" font-weight="800">S / L2</text>
+            <text x="305" y="16" text-anchor="middle" fill="#d8b4fe" font-size="9.5" font-weight="800">T / L3</text>
+
+            <line x1="155" y1="22" x2="155" y2="38" stroke="#ef4444" stroke-width="2" />
+            <line x1="230" y1="22" x2="230" y2="38" stroke="#f59e0b" stroke-width="2" />
+            <line x1="305" y1="22" x2="305" y2="38" stroke="#a855f7" stroke-width="2" />
+
+            <!-- 1. SİGORTA GRUBU -->
+            <rect x="132" y="38" width="196" height="28" rx="5" fill="#162032" stroke="#4ade80" stroke-width="2" id="box-fuses" />
+            <text x="230" y="56" text-anchor="middle" fill="#4ade80" font-size="9.5" font-weight="800" id="svg-fuse-txt">SİGORTA (25 A)</text>
+
+            <line x1="155" y1="66" x2="155" y2="82" stroke="#4ade80" stroke-width="2" id="w-mid-1" />
+            <line x1="230" y1="66" x2="230" y2="82" stroke="#4ade80" stroke-width="2" id="w-mid-2" />
+            <line x1="305" y1="66" x2="305" y2="82" stroke="#4ade80" stroke-width="2" id="w-mid-3" />
+
+            <!-- 2. K1 KONTAKTÖRÜ -->
+            <rect x="132" y="82" width="196" height="28" rx="5" fill="#162032" stroke="#38bdf8" stroke-width="2" id="box-k1" />
+            <text x="230" y="100" text-anchor="middle" fill="#38bdf8" font-size="9.5" font-weight="800" id="svg-k1-txt">KONTAKTÖR (K1 - AÇMA/KAPAMA)</text>
+
+            <line x1="155" y1="110" x2="155" y2="124" stroke="#38bdf8" stroke-width="2" id="w-bot-1" />
+            <line x1="230" y1="110" x2="230" y2="124" stroke="#38bdf8" stroke-width="2" id="w-bot-2" />
+            <line x1="305" y1="110" x2="305" y2="124" stroke="#38bdf8" stroke-width="2" id="w-bot-3" />
+
+            <!-- 3. TERMİK AŞIRI AKIM RÖLESİ -->
+            <rect x="132" y="124" width="196" height="28" rx="5" fill="#162032" stroke="#4ade80" stroke-width="2" id="box-olr" />
+            <text x="230" y="142" text-anchor="middle" fill="#4ade80" font-size="9.5" font-weight="800" id="svg-olr-txt">TERMİK RÖLE (11–16 A)</text>
+
+            <line x1="155" y1="152" x2="155" y2="168" stroke="#4ade80" stroke-width="2" id="w-m-1" />
+            <line x1="230" y1="152" x2="230" y2="168" stroke="#4ade80" stroke-width="2" id="w-m-2" />
+            <line x1="305" y1="152" x2="305" y2="168" stroke="#4ade80" stroke-width="2" id="w-m-3" />
+
+            <!-- 4. ASENKRON MOTOR -->
+            <circle cx="230" cy="179" r="13" fill="#111827" stroke="#4ade80" stroke-width="2" id="svg-mot-c" />
+            <text x="230" y="183" text-anchor="middle" fill="#f8fafc" font-size="9.5" font-weight="800">M 3~</text>
+          </svg>
+        </div>
+
+        <div class="ctrl-grid">
+          <div class="s-card">
+            <label data-i18n="lblMotorSelect">Motor Gücü ve Anma Akımı (Tablo 1.17):</label>
+            <select id="sel-motor" onchange="onMotorChange()">
+              <option value="2.2" data-in="5.4" data-sec="2.5 mm²" data-olr="4–6 A" data-f-norm="16–20 A" data-f-delay="10–16 A" data-nh="-">2,2 kW (3 Hp) — In: 5,4 A</option>
+              <option value="4" data-in="8.8" data-sec="2.5 mm²" data-olr="7,3–9 A" data-f-norm="20 A" data-f-delay="16 A" data-nh="16 A">4 kW (5,5 Hp) — In: 8,8 A</option>
+              <option value="7.5" data-in="15.6" data-sec="6 mm²" data-olr="11–16 A" data-f-norm="35 A" data-f-delay="25 A" data-nh="25 A" selected>7,5 kW (10 Hp) — In: 15,6 A</option>
+              <option value="15" data-in="29" data-sec="10 mm²" data-olr="20–32 A" data-f-norm="63 A" data-f-delay="50 A" data-nh="50 A">15 kW (20 Hp) — In: 29 A</option>
+              <option value="30" data-in="58" data-sec="25 mm²" data-olr="32–63 A" data-f-norm="-" data-f-delay="-" data-nh="80–100 A">30 kW (40 Hp) — In: 58 A</option>
+            </select>
+          </div>
+          <div class="s-card">
+            <div class="s-head"><span data-i18n="lblSimI">Devre Akımı (A):</span><span id="val-sim-i" style="color:var(--accent);">15.6 A</span></div>
+            <input type="range" id="rng-sim-i" min="0" max="220" step="0.5" value="15.6" oninput="updateSim()" />
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="act-btn" onclick="simOverload()" data-i18n="btnOverload">Aşırı Yük Deneyi (1.35 × In)</button>
+          <button type="button" class="act-btn danger" onclick="simShortCircuit()" data-i18n="btnShort">Kısa Devre Darbesi (180 A)</button>
+          <button type="button" class="act-btn reset" onclick="resetSystem()" data-i18n="btnReset">Sistemi Sıfırla / Kur</button>
+        </div>
+
+        <div class="status-row">
+          <div class="st-card">
+            <div class="k" data-i18n="kFuse">Sigorta (Kısa Devre)</div>
+            <span class="pill ok" id="st-fuse">SAĞLAM</span>
+          </div>
+          <div class="st-card">
+            <div class="k" data-i18n="kOlr">Termik Röle (Aşırı Yük)</div>
+            <span class="pill ok" id="st-olr">NORMAL</span>
+          </div>
+          <div class="st-card">
+            <div class="k" data-i18n="kMot">Motor (3~)</div>
+            <span class="pill ok" id="st-mot">ÇALIŞIYOR</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback" id="sim-feedback"></div>
+    </section>
+
+    <!-- SAĞ PANEL: TABLO 1.17 ÖNERİLERİ VE 1.4.1 – 1.4.2 KURALLARI -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="rightTitle">Termik ve Sigorta Seçim Önerisi (Tablo 1.17)</h2>
+        <span class="badge">1.4.1 – 1.4.2</span>
+      </div>
+
+      <div class="rec-card">
+        <h3 data-i18n="recTitle">Seçilen Motor İçin Tablo Değerleri</h3>
+        <div class="rec-grid">
+          <div class="rec-item">
+            <small data-i18n="rIn">Anma Akımı (In)</small>
+            <strong id="rec-in">15.6 A</strong>
+          </div>
+          <div class="rec-item">
+            <small data-i18n="rCable">İletken Kesiti</small>
+            <strong id="rec-sec">6 mm²</strong>
+          </div>
+          <div class="rec-item">
+            <small data-i18n="rOlr">Termik Röle Ayar Sahası</small>
+            <strong id="rec-olr">11–16 A</strong>
+          </div>
+          <div class="rec-item">
+            <small data-i18n="rFuse">Buşonlu Gecikmeli / NH</small>
+            <strong id="rec-fuse">25 A / 25 A</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3 data-i18n="ruleTitle">Üçlü Kombinasyon ve Seçicilik (1.4.1 & 1.4.2)</h3>
+        <p data-i18n="rRule1"><strong>Sigorta + Kontaktör + Termik:</strong> Açma-kapama kontaktörle, aşırı akım koruması termik röleyle, kısa devre koruması ise sigortayla sağlanır.</p>
+        <p data-i18n="rRule2"><strong>Termik Seçimi (1.4.1):</strong> Motorun nominal akımına, kalkış akımına, saatlik devreye girme sayısına ve kontaktör büyüklüğüne uygun seçilir.</p>
+        <p data-i18n="rRule3"><strong>Selektivite (1.4.2):</strong> TSE markalı sigortalar kullanılmalı; linye ve kolon sigortaları arasında kademeli seçicilik (1/2 selektivite) korunmalıdır.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footerNote">Bölüm 1.4 Motor Devrelerinde Sigorta ve Termik Seçimi • Muhammet Cem UÇAR</span>
+  </footer>
+
+  <script>
+    let lang = localStorage.getItem('panelSimLang') || 'tr';
+    let fuseBlown = false;
+    let olrTripped = false;
+
+    const i18n = {
+      tr: {
+        backBtn: '← Ana Sayfa',
+        pageTitle: 'Motor Devrelerinde Sigorta ve Termik Seçimi',
+        simTitle: 'Sigorta + Kontaktör + Termik Kombinasyonu',
+        schemTitle: 'Motor Ana Devre Şeması: Sigorta → Kontaktör → Termik → Motor',
+        lblMotorSelect: 'Motor Gücü ve Anma Akımı (Tablo 1.17):',
+        lblSimI: 'Devre Akımı (A):',
+        btnOverload: 'Aşırı Yük Deneyi (1.35 × In)',
+        btnShort: 'Kısa Devre Darbesi (180 A)',
+        btnReset: 'Sistemi Sıfırla / Kur',
+        kFuse: 'Sigorta (Kısa Devre)',
+        kOlr: 'Termik Röle (Aşırı Yük)',
+        kMot: 'Motor (3~)',
+        rightTitle: 'Termik ve Sigorta Seçim Önerisi (Tablo 1.17)',
+        recTitle: 'Seçilen Motor İçin Tablo Değerleri',
+        rIn: 'Anma Akımı (In)',
+        rCable: 'İletken Kesiti',
+        rOlr: 'Termik Röle Ayar Sahası',
+        rFuse: 'Buşonlu Gecikmeli / NH',
+        ruleTitle: 'Üçlü Kombinasyon ve Seçicilik (1.4.1 & 1.4.2)',
+        rRule1: 'Sigorta + Kontaktör + Termik: Açma-kapama kontaktörle, aşırı akım koruması termik röleyle, kısa devre koruması ise sigortayla sağlanır.',
+        rRule2: 'Termik Seçimi (1.4.1): Motorun nominal akımına, kalkış akımına, saatlik devreye girme sayısına ve kontaktör büyüklüğüne uygun seçilir.',
+        rRule3: 'Selektivite (1.4.2): TSE markalı sigortalar kullanılmalı; linye ve kolon sigortaları arasında kademeli seçicilik korunmalıdır.',
+        footerNote: 'Bölüm 1.4 Motor Devrelerinde Sigorta ve Termik Seçimi • Muhammet Cem UÇAR',
+        bOk: 'SİSTEM SAĞLAM',
+        bOlr: 'TERMİK RÖLE ATTI (AŞIRI YÜK)',
+        bFuse: 'SİGORTA ATTI (KISA DEVRE)',
+        ok: 'SAĞLAM',
+        norm: 'NORMAL',
+        tripped: 'ATTI',
+        blown: 'ATTI',
+        mRun: 'ÇALIŞIYOR',
+        mStop: 'DURDU',
+        msgOk: '<strong>Normal Çalışma:</strong> Sigorta, kontaktör ve termik röle üçlüsü devrede; motor nominal akım sınırlarında çalışıyor.',
+        msgOlr: '<strong>Aşırı Yük Koruması Devrede:</strong> Sürekli aşırı akım nedeniyle termik röle açtı ve motoru sargı ısınmasına karşı korudu. Sıfırlamak için <strong>Sistemi Sıfırla / Kur</strong> butonuna basın.',
+        msgFuse: '<strong>Kısa Devre Koruması Devrede:</strong> Yüksek akım nedeniyle sigorta attı ve hattı açtı. Yenilemek için <strong>Sistemi Sıfırla / Kur</strong> butonuna basın.'
+      },
+      en: {
+        backBtn: '← Home Portal',
+        pageTitle: 'Motor Fuse & Thermal Overload Selection',
+        simTitle: 'Fuse + Contactor + Thermal Overload Combination',
+        schemTitle: 'Motor Main Circuit Schematic: Fuse → Contactor → Thermal → Motor',
+        lblMotorSelect: 'Motor Power & Rated Current (Table 1.17):',
+        lblSimI: 'Circuit Current (A):',
+        btnOverload: 'Overload Test (1.35 × In)',
+        btnShort: 'Short-Circuit Surge (180 A)',
+        btnReset: 'Reset / Restore System',
+        kFuse: 'Fuse (Short-Circuit)',
+        kOlr: 'Thermal Relay (Overload)',
+        kMot: 'Motor (3~)',
+        rightTitle: 'Thermal & Fuse Selection Guide (Table 1.17)',
+        recTitle: 'Table Values for Selected Motor',
+        rIn: 'Rated Current (In)',
+        rCable: 'Conductor Size',
+        rOlr: 'Thermal Relay Range',
+        rFuse: 'Time-Lag Bottle / NH',
+        ruleTitle: 'Three-Element Protection & Selectivity (1.4.1 & 1.4.2)',
+        rRule1: 'Fuse + Contactor + Thermal: Switching is handled by the contactor, sustained overload by the thermal relay, and short circuits by the fuse.',
+        rRule2: 'Thermal Selection (1.4.1): Match motor rated current, starting current, switching frequency, and contactor frame size.',
+        rRule3: 'Selectivity (1.4.2): Use TSE-certified fuses and maintain graded selectivity between branch and feeder fuses.',
+        footerNote: 'Section 1.4 Motor Fuse & Thermal Overload Selection • Muhammet Cem UÇAR',
+        bOk: 'SYSTEM HEALTHY',
+        bOlr: 'THERMAL TRIPPED (OVERLOAD)',
+        bFuse: 'FUSE BLOWN (SHORT CIRCUIT)',
+        ok: 'INTACT',
+        norm: 'NORMAL',
+        tripped: 'TRIPPED',
+        blown: 'BLOWN',
+        mRun: 'RUNNING',
+        mStop: 'STOPPED',
+        msgOk: '<strong>Normal Operation:</strong> Fuse, contactor, and thermal overload relay are healthy; motor runs within rated current.',
+        msgOlr: '<strong>Thermal Overload Tripped:</strong> Sustained overload tripped the thermal relay to protect motor windings. Press <strong>Reset / Restore System</strong> to reset.',
+        msgFuse: '<strong>Short-Circuit Fuse Blown:</strong> High fault current blew the fuse and opened the feeder. Press <strong>Reset / Restore System</strong> to restore.'
+      }
+    };
+
+    function getMotorInfo() {
+      const sel = document.getElementById('sel-motor');
+      const opt = sel.options[sel.selectedIndex];
+      return {
+        kw: sel.value,
+        inVal: parseFloat(opt.getAttribute('data-in')) || 15.6,
+        sec: opt.getAttribute('data-sec') || '6 mm²',
+        olr: opt.getAttribute('data-olr') || '11–16 A',
+        fDelay: opt.getAttribute('data-f-delay') || '25 A',
+        nh: opt.getAttribute('data-nh') || '25 A'
+      };
+    }
+
+    function onMotorChange() {
+      const m = getMotorInfo();
+      fuseBlown = false;
+      olrTripped = false;
+      document.getElementById('rng-sim-i').value = m.inVal;
+      updateSim();
+    }
+
+    function simOverload() {
+      const m = getMotorInfo();
+      const ovI = +(m.inVal * 1.35).toFixed(1);
+      document.getElementById('rng-sim-i').value = ovI;
+      olrTripped = true;
+      updateSim();
+    }
+
+    function simShortCircuit() {
+      document.getElementById('rng-sim-i').value = 180;
+      fuseBlown = true;
+      updateSim();
+    }
+
+    function resetSystem() {
+      const m = getMotorInfo();
+      fuseBlown = false;
+      olrTripped = false;
+      document.getElementById('rng-sim-i').value = m.inVal;
+      updateSim();
+    }
+
+    function updateSim() {
+      const t = i18n[lang];
+      const m = getMotorInfo();
+      const simI = parseFloat(document.getElementById('rng-sim-i').value) || 0;
+
+      document.getElementById('val-sim-i').textContent = simI.toFixed(1) + ' A';
+      document.getElementById('schem-motor-tag').textContent = `${m.kw} kW • In=${m.inVal} A`;
+
+      document.getElementById('rec-in').textContent = `${m.inVal} A`;
+      document.getElementById('rec-sec').textContent = m.sec;
+      document.getElementById('rec-olr').textContent = m.olr;
+      document.getElementById('rec-fuse').textContent = `${m.fDelay} / ${m.nh}`;
+
+      document.getElementById('svg-fuse-txt').textContent =
+        (lang === 'tr' ? 'SİGORTA (' : 'FUSE (') + (m.nh !== '-' ? m.nh : m.fDelay) + ')';
+      document.getElementById('svg-olr-txt').textContent =
+        (lang === 'tr' ? 'TERMİK RÖLE (' : 'THERMAL (') + m.olr + ')';
+
+      const stopped = fuseBlown || olrTripped;
+
+      document.getElementById('box-fuses').setAttribute('stroke', fuseBlown ? '#ef4444' : '#4ade80');
+      document.getElementById('svg-fuse-txt').setAttribute('fill', fuseBlown ? '#f87171' : '#4ade80');
+
+      document.getElementById('box-olr').setAttribute('stroke', olrTripped ? '#f59e0b' : '#4ade80');
+      document.getElementById('svg-olr-txt').setAttribute('fill', olrTripped ? '#fbbf24' : '#4ade80');
+
+      document.getElementById('box-k1').setAttribute('stroke', stopped ? '#64748b' : '#38bdf8');
+      document.getElementById('svg-mot-c').setAttribute('stroke', stopped ? '#64748b' : '#4ade80');
+
+      const stFuse = document.getElementById('st-fuse');
+      const stOlr = document.getElementById('st-olr');
+      const stMot = document.getElementById('st-mot');
+      const badge = document.getElementById('comb-badge');
+      const fb = document.getElementById('sim-feedback');
+
+      if (fuseBlown) {
+        stFuse.textContent = t.blown; stFuse.className = 'pill err';
+        stOlr.textContent = t.norm; stOlr.className = 'pill ok';
+        stMot.textContent = t.mStop; stMot.className = 'pill err';
+        badge.textContent = t.bFuse;
+        fb.className = 'feedback err';
+        fb.innerHTML = t.msgFuse;
+      } else if (olrTripped) {
+        stFuse.textContent = t.ok; stFuse.className = 'pill ok';
+        stOlr.textContent = t.tripped; stOlr.className = 'pill warn';
+        stMot.textContent = t.mStop; stMot.className = 'pill warn';
+        badge.textContent = t.bOlr;
+        fb.className = 'feedback warn';
+        fb.innerHTML = t.msgOlr;
+      } else {
+        stFuse.textContent = t.ok; stFuse.className = 'pill ok';
+        stOlr.textContent = t.norm; stOlr.className = 'pill ok';
+        stMot.textContent = t.mRun; stMot.className = 'pill ok';
+        badge.textContent = t.bOk;
+        fb.className = 'feedback';
+        fb.innerHTML = t.msgOk;
+      }
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      localStorage.setItem('panelSimLang', lang);
+      document.documentElement.lang = lang;
+      document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      const t = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      updateSim();
+    }
+
+    setLang(lang);
+  </script>
+</body>
+</html>
