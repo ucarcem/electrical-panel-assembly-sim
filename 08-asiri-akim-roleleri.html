@@ -161,6 +161,23 @@
       flex-direction: column;
       gap: 0.9rem;
     }
+    .schem-box {
+      background: #070d18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .schem-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
     .slider-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -323,10 +340,10 @@
   </header>
 
   <main>
-    <!-- SOL PANEL: AŞIRI AKIM RÖLESİ SİMÜLATÖRÜ -->
+    <!-- SOL PANEL: AŞIRI AKIM RÖLESİ ŞEMA VE SİMÜLATÖRÜ -->
     <section class="panel">
       <div class="panel-header">
-        <h2 data-i18n="simTitle">Termik / Manyetik / Elektronik Koruma Deneyi</h2>
+        <h2 data-i18n="simTitle">Şema, Koruma Deneyi ve Kontak Durumu</h2>
         <span class="badge" id="relay-badge">NORMAL ÇALIŞMA</span>
       </div>
 
@@ -337,6 +354,53 @@
       </div>
 
       <div class="sim-box">
+        <!-- CANLI DEVRE ŞEMASI (GÜÇ SERİ HAT + KUMANDA NC KONTAĞI) -->
+        <div class="schem-box">
+          <div class="schem-head">
+            <span data-i18n="schemTitle">Seri Güç Hattı & Kumanda NC Kontağı Şeması</span>
+            <span id="schem-kind-tag" style="color:var(--accent);">THERMAL • I&gt;In</span>
+          </div>
+          <svg viewBox="0 0 460 185" style="width:100%; height:auto;" aria-label="Overcurrent Relay Series and Control Schematic">
+            <!-- Sol: Güç Hattı (Seri Aşırı Akım Elemanı -> Motor) -->
+            <text x="115" y="18" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="800" id="svg-pwr-title">GÜÇ HATTI (SERİ)</text>
+            <line x1="115" y1="26" x2="115" y2="54" stroke="#ef4444" stroke-width="2.5" id="w-pwr-top" />
+            <circle cx="115" cy="26" r="3.5" fill="#ef4444" />
+
+            <!-- Aşırı Akım Elemanı Kutusu -->
+            <rect x="72" y="54" width="86" height="44" rx="6" fill="#162032" stroke="#38bdf8" stroke-width="2" id="box-ocr" />
+            <text x="115" y="72" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="800" id="svg-ocr-lbl">AŞIRI AKIM</text>
+            <text x="115" y="87" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700" id="svg-ocr-curr">8.0A / 10.0A</text>
+
+            <line x1="115" y1="98" x2="115" y2="124" stroke="#ef4444" stroke-width="2.5" id="w-pwr-bot" />
+            <!-- Motor Sembolü -->
+            <circle cx="115" cy="144" r="20" fill="#111827" stroke="#4ade80" stroke-width="2.5" id="svg-mot-circle" />
+            <text x="115" y="148" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">M</text>
+
+            <!-- Mekanik / Termal Bağlantı (Açtırma Etkisi) -->
+            <line x1="158" y1="76" x2="255" y2="76" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4,3" id="w-trip-link" />
+
+            <!-- Sağ: Kumanda Hattı (NC Kontak -> K1 Kontaktör Bobini) -->
+            <text x="345" y="18" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="800" id="svg-ctrl-title">KUMANDA HATTI (NC)</text>
+            <line x1="345" y1="26" x2="345" y2="62" stroke="#ef4444" stroke-width="2.5" id="w-ctrl-top" />
+            <circle cx="345" cy="26" r="3.5" fill="#ef4444" />
+
+            <!-- NC Kontak Uçları -->
+            <circle cx="345" cy="62" r="4" fill="#cbd5e1" />
+            <circle cx="345" cy="92" r="4" fill="#cbd5e1" />
+            <line id="svg-nc-arm" x1="345" y1="62" x2="345" y2="92" stroke="#4ade80" stroke-width="3" stroke-linecap="round" />
+            <text x="364" y="81" fill="#4ade80" font-size="10" font-weight="800" id="svg-nc-txt">NC (95-96)</text>
+
+            <line x1="345" y1="92" x2="345" y2="116" stroke="#4ade80" stroke-width="2.5" id="w-ctrl-bot" />
+
+            <!-- K1 Bobini -->
+            <rect x="307" y="116" width="76" height="34" rx="6" fill="#162032" stroke="#4ade80" stroke-width="2" id="box-k1" />
+            <text x="345" y="137" text-anchor="middle" fill="#4ade80" font-size="10" font-weight="800" id="svg-k1-lbl">K1 BOBİN</text>
+
+            <line x1="345" y1="150" x2="345" y2="170" stroke="#38bdf8" stroke-width="2.5" />
+            <text x="345" y="181" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="700">N (MP)</text>
+          </svg>
+        </div>
+
         <div class="slider-grid">
           <div class="s-card">
             <div class="s-head"><span data-i18n="lblSet">Röle Ayar Akımı (In):</span><span id="val-set" style="color:var(--accent);">10.0 A</span></div>
@@ -433,7 +497,8 @@
       tr: {
         backBtn: '← Ana Sayfa',
         pageTitle: 'Aşırı Akım Röleleri (Overcurrent Relays)',
-        simTitle: 'Termik / Manyetik / Elektronik Koruma Deneyi',
+        simTitle: 'Şema, Koruma Deneyi ve Kontak Durumu',
+        schemTitle: 'Seri Güç Hattı & Kumanda NC Kontağı Şeması',
         tThermal: 'Termik Aşırı Akım',
         tMagnetic: 'Manyetik Aşırı Akım',
         tElectronic: 'Elektronik Aşırı Akım',
@@ -446,7 +511,7 @@
         rightTitle: 'Tanım, Seçim ve Kurma Esasları',
         ruleTitle: 'Seçim ve Kalkış Akımı Kuralı (1.2.1.1 & 1.2.1.3)',
         rule1: 'Seri Bağlantı: Aşırı akım röleleri motorlara seri bağlanır; motordan geçen akım röleden de geçer.',
-        rule2: 'Kısa Süreli Aşırı Akım: Yol alma anında kısa süre çekilen akım sargılara zarar vermez; gecikme sayesinde motor hemen düşürülmez.',
+        rule2: 'Kısa Süreli Aşırı Akım: Yol alma anında kısa süre çekilen akım sargılara zarar vermez; geciktirici etki sayesinde motor hemen düşürülmez.',
         rule3: 'Sürekli Aşırı Akım: Sürekli aşırı akım sargı sıcaklığını yükseltir; röle NC kontağını açarak kontaktörü bırakır.',
         rule4: 'Seçim Kademesi: Röle ayarı motor nominal akımına uygun ve standart bir kademe yukarıda seçilmelidir.',
         thFeature: 'Özellik',
@@ -454,7 +519,7 @@
         rReset: 'Kurma (Reset)',
         rResetD: 'Atan röle üzerindeki butonla kurulur; önce arıza giderilmelidir. Bazı modellerde otomatik dönüş veya elle/otomatik vida ayarı vardır.',
         rPhase: 'Faz Sayısı',
-        rPhaseD: '1 fazlı veya DC devrelerde tek iletkene; 3 fazlı devrelerde her faza veya iki faza bağlanabilir.',
+        rPhaseD: '1 fazlı veya DC devrelerde tek iletkende; 3 fazlı devrelerde her faza veya iki faza bağlanabilir.',
         rFuse: 'Kısa Devre Farkı',
         rFuseD: 'Sigortalar tek başına motoru korumaz; aşırı akım rölesi sürekli aşırı akıma karşı koruma sağlar.',
         footerNote: 'MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.2.1 Aşırı Akım Röleleri',
@@ -474,7 +539,8 @@
       en: {
         backBtn: '← Home Portal',
         pageTitle: 'Overcurrent Relays (Aşırı Akım Röleleri)',
-        simTitle: 'Thermal / Magnetic / Electronic Protection Test',
+        simTitle: 'Schematic, Protection Test & Contact State',
+        schemTitle: 'Series Power Path & Control NC Contact Schematic',
         tThermal: 'Thermal Overcurrent',
         tMagnetic: 'Magnetic Overcurrent',
         tElectronic: 'Electronic Overcurrent',
@@ -581,6 +647,48 @@
       renderUI();
     }
 
+    function updateSchematic(s, l) {
+      const kindMap = {
+        thermal: lang === 'tr' ? 'TERMİK • I > In' : 'THERMAL • I > In',
+        magnetic: lang === 'tr' ? 'MANYETİK • I > In' : 'MAGNETIC • I > In',
+        electronic: lang === 'tr' ? 'ELEKTRONİK • I > In' : 'ELECTRONIC • I > In'
+      };
+      document.getElementById('schem-kind-tag').textContent = kindMap[relayKind];
+      document.getElementById('svg-ocr-curr').textContent = `${l.toFixed(1)}A / ${s.toFixed(1)}A`;
+
+      const ncArm = document.getElementById('svg-nc-arm');
+      const ncTxt = document.getElementById('svg-nc-txt');
+      const ctrlBot = document.getElementById('w-ctrl-bot');
+      const k1Box = document.getElementById('box-k1');
+      const k1Lbl = document.getElementById('svg-k1-lbl');
+      const motCircle = document.getElementById('svg-mot-circle');
+      const tripLink = document.getElementById('w-trip-link');
+
+      if (tripped) {
+        ncArm.setAttribute('x2', '326');
+        ncArm.setAttribute('y2', '86');
+        ncArm.setAttribute('stroke', '#f87171');
+        ncTxt.setAttribute('fill', '#f87171');
+
+        ctrlBot.setAttribute('stroke', '#64748b');
+        k1Box.setAttribute('stroke', '#64748b');
+        k1Lbl.setAttribute('fill', '#94a3b8');
+        motCircle.setAttribute('stroke', '#64748b');
+        tripLink.setAttribute('stroke', '#ef4444');
+      } else {
+        ncArm.setAttribute('x2', '345');
+        ncArm.setAttribute('y2', '92');
+        ncArm.setAttribute('stroke', '#4ade80');
+        ncTxt.setAttribute('fill', '#4ade80');
+
+        ctrlBot.setAttribute('stroke', '#4ade80');
+        k1Box.setAttribute('stroke', '#4ade80');
+        k1Lbl.setAttribute('fill', '#4ade80');
+        motCircle.setAttribute('stroke', '#4ade80');
+        tripLink.setAttribute('stroke', l > s ? '#f59e0b' : '#475569');
+      }
+    }
+
     function renderUI() {
       const t = i18n[lang];
       const s = parseFloat(document.getElementById('rng-set').value);
@@ -617,6 +725,8 @@
         fb.className = 'feedback';
         fb.innerHTML = t.msgNorm;
       }
+
+      updateSchematic(s, l);
     }
 
     function setLang(newLang) {
