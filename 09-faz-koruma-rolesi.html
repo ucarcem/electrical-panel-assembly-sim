@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1.2.2 Faz Koruma Röleleri | Phase Failure Relays Simulator (TR / EN)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .back-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .back-btn:hover { background: rgba(56, 189, 248, 0.2); }
+    .title-group span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .title-group h1 { font-size: 1.08rem; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.2rem;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent); color: #0f172a; }
+    main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 940px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+      gap: 0.5rem;
+    }
+    .panel-header h2 { font-size: 1.05rem; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .sim-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .phase-switches {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+    .ph-btn {
+      background: var(--surface);
+      border: 2px solid var(--success);
+      color: #4ade80;
+      padding: 0.65rem 0.5rem;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .ph-btn.lost {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+    .ctrl-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    @media (max-width: 520px) {
+      .ctrl-row { grid-template-columns: 1fr; }
+    }
+    .c-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.82rem;
+    }
+    label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+    select, input[type="range"] {
+      width: 100%;
+      margin-top: 0.35rem;
+      accent-color: var(--accent);
+    }
+    select {
+      background: #162032;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.85rem;
+    }
+    .bar-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+    }
+    .bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .track {
+      height: 12px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--warning), var(--danger));
+      transition: width 0.08s linear;
+    }
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+    @media (max-width: 540px) {
+      .status-grid { grid-template-columns: 1fr; }
+    }
+    .st-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+    .st-card .k { color: var(--muted); font-size: 0.74rem; margin-bottom: 0.25rem; }
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+    .ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .warn { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .err { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .feedback {
+      background: #0b1220;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    .feedback.warn { border-left-color: var(--warning); background: rgba(245, 158, 11, 0.08); }
+    .feedback.err { border-left-color: var(--danger); background: rgba(239, 68, 68, 0.12); }
+    .info-card {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .info-card h3 { font-size: 0.94rem; color: var(--accent); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: #0b1120;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="nav-left">
+        <a href="index.html" class="back-btn" data-i18n="backBtn">← Ana Sayfa</a>
+        <div class="title-group">
+          <span>MEGEP 522EE0068 • 1.2.2</span>
+          <h1 data-i18n="pageTitle">Faz Koruma Röleleri (Phase Failure Relays)</h1>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SOL PANEL: İKİ FAZA KALMA VE KORUMA SİMÜLATÖRÜ -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="simTitle">R-S-T Faz Kesilme & Koruma Deneyi (Şekil 1.20)</h2>
+        <span class="badge" id="main-badge">NORMAL (3 FAZ)</span>
+      </div>
+
+      <div class="sim-box">
+        <div>
+          <label style="display:block; margin-bottom:0.45rem;" data-i18n="lblPhases">Şebeke Fazları (Tıklayarak Faz Kes / Aç):</label>
+          <div class="phase-switches">
+            <button class="ph-btn" id="ph-R" onclick="togglePhase('R')">R FAZI: VAR</button>
+            <button class="ph-btn" id="ph-S" onclick="togglePhase('S')">S FAZI: VAR</button>
+            <button class="ph-btn" id="ph-T" onclick="togglePhase('T')">T FAZI: VAR</button>
+          </div>
+        </div>
+
+        <div class="ctrl-row">
+          <div class="c-box">
+            <label data-i18n="lblMotorPower">Motor Gücü (1.2.2.2 Kuralı):</label>
+            <select id="sel-power" onchange="updateSim()">
+              <option value="small" data-i18n="optSmall">&lt; 15 kW (Küçük Güçlü Motor)</option>
+              <option value="large" selected data-i18n="optLarge">≥ 15 kW (15 kW ve Üzeri Motor)</option>
+            </select>
+          </div>
+          <div class="c-box">
+            <label><span data-i18n="lblRelay">Faz Koruma Rölesi:</span> <span id="lbl-relay-st" style="color:#4ade80;">DEVREDE</span></label>
+            <select id="sel-relay" onchange="updateSim()">
+              <option value="fitted" selected data-i18n="optFitted">Takılı (Korumalı)</option>
+              <option value="missing" data-i18n="optMissing">Takılı Değil (Korumasız)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bar-wrap">
+          <div class="bar-top">
+            <span id="trip-timer-lbl">Koruma Açma Süresi (~1.5 sn hedef)</span>
+            <span id="trip-timer-val">0.0 / 1.5 sn</span>
+          </div>
+          <div class="track">
+            <div class="fill" id="trip-bar"></div>
+          </div>
+        </div>
+
+        <div class="status-grid">
+          <div class="st-card">
+            <div class="k" data-i18n="kNormalLed">"Normal" LED</div>
+            <span class="pill ok" id="st-led">YANIYOR</span>
+          </div>
+          <div class="st-card">
+            <div class="k" data-i18n="kContact">Röle Kontağı (2-3)</div>
+            <span class="pill ok" id="st-cont">KAPALI</span>
+          </div>
+          <div class="st-card">
+            <div class="k" data-i18n="kMotor">Motor (M)</div>
+            <span class="pill ok" id="st-mot">ÇALIŞIYOR</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback" id="sim-feedback"></div>
+    </section>
+
+    <!-- SAĞ PANEL: TANIM VE KULLANIM YERLERİ -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="rightTitle">Tanım ve Kullanım Yerleri (1.2.2)</h2>
+        <span class="badge">~1.5 sn</span>
+      </div>
+
+      <div class="info-card">
+        <h3 data-i18n="defTitle">Faz Koruma Rölesinin Görevi (1.2.2.1)</h3>
+        <p data-i18n="def1">Faz koruma röleleri, üç fazlı motorların <strong>iki faza kalması</strong> halinde koruma sağlar ve arızayı duyurur.</p>
+        <p data-i18n="def2">Motorun iki faza kalması durumunda gereksiz yere ısınıp yıpranmaması için yaklaşık <strong>1,5 sn</strong> gibi çok kısa sürede görev yapar.</p>
+      </div>
+
+      <div class="info-card">
+        <h3 data-i18n="useTitle">15 kW Sınırı ve Kullanım Alanları (1.2.2.2)</h3>
+        <p data-i18n="use1"><strong>15 kW ve daha büyük motorlarda:</strong> Bir faz kesildiğinde stator sargılarının sıcaklığı çok kısa sürede nominal sınırı aşar; bu nedenle mutlaka iki faza kalma koruması bulunmalıdır.</p>
+        <p data-i18n="use2"><strong>15 kW'dan küçük motorlarda:</strong> Faz kesilince akım hemen aşırı yükselmez; termik/termistör röle veya sigorta gecikmeli koruma yapar, ancak arıza tespiti için faz koruma rölesi kullanılması faydalıdır.</p>
+        <p data-i18n="use3"><strong>Sigorta Atışı Duyurma:</strong> Motor devrelerinin yanı sıra üç fazlı tüm devrelerde sigorta atışını duyurmak amacıyla da kullanılabilir.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footerNote">MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.2.2 Faz Koruma Röleleri</span>
+  </footer>
+
+  <script>
+    let lang = localStorage.getItem('panelSimLang') || 'tr';
+    const phases = { R: true, S: true, T: true };
+    let faultTimer = 0; // 0..1.5 sn
+
+    const i18n = {
+      tr: {
+        backBtn: '← Ana Sayfa',
+        pageTitle: 'Faz Koruma Röleleri (Phase Failure Relays)',
+        simTitle: 'R-S-T Faz Kesilme & Koruma Deneyi (Şekil 1.20)',
+        lblPhases: 'Şebeke Fazları (Tıklayarak Faz Kes / Aç):',
+        phOn: 'FAZI: VAR',
+        phOff: 'FAZI: YOK (KESİK)',
+        lblMotorPower: 'Motor Gücü (1.2.2.2 Kuralı):',
+        optSmall: '< 15 kW (Küçük Güçlü Motor)',
+        optLarge: '≥ 15 kW (15 kW ve Üzeri Motor)',
+        lblRelay: 'Faz Koruma Rölesi:',
+        optFitted: 'Takılı (Korumalı)',
+        optMissing: 'Takılı Değil (Korumasız)',
+        rightTitle: 'Tanım ve Kullanım Yerleri (1.2.2)',
+        defTitle: 'Faz Koruma Rölesinin Görevi (1.2.2.1)',
+        def1: 'Faz koruma röleleri, üç fazlı motorların iki faza kalması halinde koruma sağlar ve arızayı duyurur.',
+        def2: 'Motorun iki faza kalması halinde gereksiz yere ısınıp yıpranmaması için yaklaşık 1,5 sn gibi çok kısa sürede görev yapar.',
+        useTitle: '15 kW Sınırı ve Kullanım Alanları (1.2.2.2)',
+        use1: '15 kW ve daha büyük motorlarda: Bir faz kesildiğinde stator sargı sıcaklığı çok kısa sürede nominal sınırı geçer; iki faza kalma koruması mutlaka bulunmalıdır.',
+        use2: '15 kW'dan küçük motorlarda: Akım hemen aşırı yükselmez; termik veya sigorta gecikmeli korur, ancak arıza belirlemeyi kolaylaştırmak için faz koruma rölesi faydalıdır.',
+        use3: 'Sigorta Atışı Duyurma: Üç fazlı devrelerde sigorta atışını duyurmak için de kullanılır.',
+        footerNote: 'MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.2.2 Faz Koruma Röleleri',
+        kNormalLed: '"Normal" LED',
+        kContact: 'Röle Kontağı (2-3)',
+        kMotor: 'Motor (M)',
+        bNorm: 'NORMAL (3 FAZ)',
+        bDetect: 'FAZ KESİLDİ (~1.5s SAYIYOR)',
+        bProtected: 'KORUMA DEVREDE — MOTOR DURDU',
+        bUnprotected: 'İKİ FAZA KALDI — AŞIRI ISINMA RİSKİ!',
+        ledOn: 'YANIYOR',
+        ledOff: 'SÖNDÜ',
+        cClosed: 'KAPALI',
+        cOpen: 'AÇIK',
+        mRun: 'ÇALIŞIYOR',
+        mStop: 'DURDU',
+        mRisk: '2 FAZDA ZORLANIYOR!',
+        msgNorm: '<strong>Normal Durum:</strong> R, S ve T fazları eksiksiz. Röle üzerindeki <em>Normal</em> lambası yanıyor, kontak kapalı ve motor normal çalışıyor.',
+        msgDetect: '<strong>Faz Kesilmesi Algılandı:</strong> Bir faz kesildi! Faz koruma rölesi yaklaşık <strong>1,5 sn</strong> içinde kumanda kontağını açarak motoru koruyacak.',
+        msgProtected: '<strong>Koruma Tamamlandı (~1,5 sn):</strong> Faz koruma rölesi <em>Normal</em> LED'ini söndürdü ve kumanda kontağını açarak motor enerjisini kesti.',
+        msgUnprotected: '<strong>Uyarı (Koruma Yok):</strong> Faz koruma rölesi takılı değil ve bir faz kesildi! Özellikle <strong>15 kW ve üzeri</strong> motorlarda stator sargıları çok kısa sürede aşırı ısınabilir.'
+      },
+      en: {
+        backBtn: '← Home Portal',
+        pageTitle: 'Phase Failure Relays (Faz Koruma Röleleri)',
+        simTitle: 'R-S-T Phase Loss & Protection Test (Fig. 1.20)',
+        lblPhases: 'Mains Phases (Click to Drop / Restore Phase):',
+        phOn: 'PHASE: OK',
+        phOff: 'PHASE: LOST',
+        lblMotorPower: 'Motor Rating (Section 1.2.2.2 Rule):',
+        optSmall: '< 15 kW (Smaller Motor)',
+        optLarge: '≥ 15 kW (15 kW and Above)',
+        lblRelay: 'Phase Failure Relay:',
+        optFitted: 'Installed (Protected)',
+        optMissing: 'Not Installed (Unprotected)',
+        rightTitle: 'Definition & Applications (1.2.2)',
+        defTitle: 'Function of Phase Failure Relays (1.2.2.1)',
+        def1: 'Phase failure relays protect three-phase motors against single-phasing (running on two phases) and indicate the fault.',
+        def2: 'They act rapidly—in roughly 1.5 seconds—so the motor does not overheat or wear unnecessarily.',
+        useTitle: '15 kW Threshold & Applications (1.2.2.2)',
+        use1: 'Motors ≥ 15 kW: If a phase is lost, stator winding temperature exceeds rated limits very quickly, so phase-failure protection is essential.',
+        use2: 'Motors < 15 kW: Current does not spike immediately and thermal/fuse protection acts with delay, though a phase-failure relay helps locate faults.',
+        use3: 'Fuse Blow Indication: Also used across three-phase circuits to signal a blown fuse.',
+        footerNote: 'MEGEP "Preparing the Panel for Assembly" (522EE0068) • Section 1.2.2 Phase Failure Relays',
+        kNormalLed: '"Normal" LED',
+        kContact: 'Relay Contact (2-3)',
+        kMotor: 'Motor (M)',
+        bNorm: 'NORMAL (3-PHASE)',
+        bDetect: 'PHASE LOST (~1.5s TRIP)',
+        bProtected: 'PROTECTED — MOTOR STOPPED',
+        bUnprotected: 'SINGLE-PHASING — OVERHEAT RISK!',
+        ledOn: 'LIT',
+        ledOff: 'OFF',
+        cClosed: 'CLOSED',
+        cOpen: 'OPEN',
+        mRun: 'RUNNING',
+        mStop: 'STOPPED',
+        mRisk: '2-PHASE OVERHEAT RISK!',
+        msgNorm: '<strong>Normal Operation:</strong> Phases R, S, and T are healthy. The <em>Normal</em> indicator is lit, contact is closed, and motor runs normally.',
+        msgDetect: '<strong>Phase Loss Detected:</strong> A phase was lost! The phase failure relay will open the control contact in roughly <strong>1.5 s</strong>.',
+        msgProtected: '<strong>Protection Tripped (~1.5 s):</strong> The relay turned off the <em>Normal</em> LED and opened its contact to disconnect the motor.',
+        msgUnprotected: '<strong>Warning (No Protection):</strong> No phase failure relay is installed while a phase is lost! Especially on motors <strong>≥ 15 kW</strong>, windings can overheat rapidly.'
+      }
+    };
+
+    function togglePhase(p) {
+      phases[p] = !phases[p];
+      if (phases.R && phases.S && phases.T) {
+        faultTimer = 0;
+      }
+      renderUI();
+    }
+
+    function updateSim() {
+      if (phases.R && phases.S && phases.T) {
+        faultTimer = 0;
+      }
+      renderUI();
+    }
+
+    function stepSim() {
+      const dt = 0.1;
+      const allOk = phases.R && phases.S && phases.T;
+      const relayFitted = document.getElementById('sel-relay').value === 'fitted';
+
+      if (!allOk && relayFitted && faultTimer < 1.5) {
+        faultTimer = Math.min(1.5, +(faultTimer + dt).toFixed(1));
+      }
+      renderUI();
+    }
+
+    function renderUI() {
+      const t = i18n[lang];
+      ['R', 'S', 'T'].forEach(p => {
+        const btn = document.getElementById('ph-' + p);
+        const ok = phases[p];
+        btn.classList.toggle('lost', !ok);
+        btn.textContent = `${p} ${ok ? t.phOn : t.phOff}`;
+      });
+
+      const allOk = phases.R && phases.S && phases.T;
+      const relayFitted = document.getElementById('sel-relay').value === 'fitted';
+      const powerCls = document.getElementById('sel-power').value;
+
+      const tripped = !allOk && relayFitted && faultTimer >= 1.5;
+      const counting = !allOk && relayFitted && faultTimer < 1.5;
+      const unprotectedFault = !allOk && !relayFitted;
+
+      document.getElementById('trip-timer-val').textContent = `${faultTimer.toFixed(1)} / 1.5 sn`;
+      document.getElementById('trip-bar').style.width = `${(faultTimer / 1.5) * 100}%`;
+
+      const ledEl = document.getElementById('st-led');
+      const contEl = document.getElementById('st-cont');
+      const motEl = document.getElementById('st-mot');
+      const badge = document.getElementById('main-badge');
+      const fb = document.getElementById('sim-feedback');
+
+      if (allOk) {
+        ledEl.textContent = relayFitted ? t.ledOn : t.ledOff;
+        ledEl.className = 'pill ' + (relayFitted ? 'ok' : 'warn');
+        contEl.textContent = t.cClosed;
+        contEl.className = 'pill ok';
+        motEl.textContent = t.mRun;
+        motEl.className = 'pill ok';
+        badge.textContent = t.bNorm;
+        fb.className = 'feedback';
+        fb.innerHTML = t.msgNorm;
+      } else if (tripped) {
+        ledEl.textContent = t.ledOff;
+        ledEl.className = 'pill err';
+        contEl.textContent = t.cOpen;
+        contEl.className = 'pill err';
+        motEl.textContent = t.mStop;
+        motEl.className = 'pill err';
+        badge.textContent = t.bProtected;
+        fb.className = 'feedback err';
+        fb.innerHTML = t.msgProtected;
+      } else if (counting) {
+        ledEl.textContent = t.ledOn;
+        ledEl.className = 'pill warn';
+        contEl.textContent = t.cClosed;
+        contEl.className = 'pill warn';
+        motEl.textContent = t.mRun;
+        motEl.className = 'pill warn';
+        badge.textContent = t.bDetect;
+        fb.className = 'feedback warn';
+        fb.innerHTML = t.msgDetect;
+      } else if (unprotectedFault) {
+        ledEl.textContent = t.ledOff;
+        ledEl.className = 'pill err';
+        contEl.textContent = t.cClosed;
+        contEl.className = 'pill warn';
+        motEl.textContent = powerCls === 'large' ? t.mRisk : t.mRun;
+        motEl.className = 'pill err';
+        badge.textContent = t.bUnprotected;
+        fb.className = 'feedback err';
+        fb.innerHTML = t.msgUnprotected;
+      }
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      localStorage.setItem('panelSimLang', lang);
+      document.documentElement.lang = lang;
+      document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      const t = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      renderUI();
+    }
+
+    setLang(lang);
+    setInterval(stepSim, 100);
+  </script>
+</body>
+</html>
