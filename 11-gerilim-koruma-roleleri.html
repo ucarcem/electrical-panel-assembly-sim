@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1.2.4 Aşırı ve Düşük Gerilim Koruma Röleleri | Voltage Protection Relays Simulator (TR / EN)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .back-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .back-btn:hover { background: rgba(56, 189, 248, 0.2); }
+    .title-group span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .title-group h1 { font-size: 1.08rem; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.2rem;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent); color: #0f172a; }
+    main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 940px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+      gap: 0.5rem;
+    }
+    .panel-header h2 { font-size: 1.05rem; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .type-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+    @media (max-width: 540px) {
+      .type-tabs { grid-template-columns: 1fr; }
+    }
+    .t-btn {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 0.58rem 0.6rem;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .t-btn:hover { border-color: var(--accent); }
+    .t-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+    .sim-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .volt-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .volt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+    .volt-val {
+      font-family: monospace;
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .quick-row {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .q-btn {
+      flex: 1;
+      min-width: 90px;
+      background: #162032;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.38rem 0.55rem;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .q-btn:hover { border-color: var(--accent); }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+    @media (max-width: 580px) {
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+    .s-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.8rem;
+    }
+    .s-card label {
+      display: block;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.74rem;
+      margin-bottom: 0.3rem;
+    }
+    .s-card input[type="number"] {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.4rem 0.55rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .bar-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+    }
+    .bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+    .track {
+      height: 11px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--warning), var(--danger));
+      transition: width 0.08s linear;
+    }
+    .led-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.55rem;
+    }
+    @media (max-width: 600px) {
+      .led-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    .led-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.6rem 0.5rem;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+    .led-card .k { color: var(--muted); font-size: 0.72rem; margin-bottom: 0.25rem; }
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.74rem;
+    }
+    .ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .warn { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .err { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .off { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
+    .feedback {
+      background: #0b1220;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    .feedback.warn { border-left-color: var(--warning); background: rgba(245, 158, 11, 0.08); }
+    .feedback.err { border-left-color: var(--danger); background: rgba(239, 68, 68, 0.12); }
+    .info-card {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .info-card h3 { font-size: 0.94rem; color: var(--accent); }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      background: #0b1220;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .spec-table th, .spec-table td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.6rem;
+      text-align: left;
+    }
+    .spec-table th { background: #162032; color: var(--accent); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: #0b1120;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="nav-left">
+        <a href="index.html" class="back-btn" data-i18n="backBtn">← Ana Sayfa</a>
+        <div class="title-group">
+          <span>MEGEP 522EE0068 • 1.2.4</span>
+          <h1 data-i18n="pageTitle">Aşırı ve Düşük Gerilim Koruma Röleleri</h1>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SOL PANEL: GERİLİM KORUMA SİMÜLATÖRÜ -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="simTitle">Şebeke Gerilimi & Röle Tepki Deneyi</h2>
+        <span class="badge" id="status-badge">GERİLİM NORMAL</span>
+      </div>
+
+      <div class="type-tabs">
+        <button class="t-btn active" id="tab-combo" onclick="setRelayMode('combo')" data-i18n="tCombo">Gerilim Kontrol Rölesi (Alt+Üst)</button>
+        <button class="t-btn" id="tab-over" onclick="setRelayMode('over')" data-i18n="tOver">Aşırı Gerilim Kontrol Rölesi</button>
+        <button class="t-btn" id="tab-under" onclick="setRelayMode('under')" data-i18n="tUnder">Düşük Gerilim Kontrol Rölesi</button>
+      </div>
+
+      <div class="sim-box">
+        <div class="volt-hero">
+          <div class="volt-top">
+            <span data-i18n="lblGridV">Şebeke Faz-Faz Gerilimi (3~):</span>
+            <span class="volt-val" id="grid-v-disp">380 V</span>
+          </div>
+          <input type="range" id="rng-grid" min="280" max="460" step="1" value="380" oninput="onVoltageSlide(this.value)" />
+          <div class="quick-row">
+            <button class="q-btn" onclick="setGridV(320)" data-i18n="qLow">Düşük (320V)</button>
+            <button class="q-btn" onclick="setGridV(380)" data-i18n="qNorm">Normal (380V)</button>
+            <button class="q-btn" onclick="setGridV(435)" data-i18n="qHigh">Yüksek (435V)</button>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="s-card" id="card-min">
+            <label data-i18n="lblMinV">Alt Sınır (Umin - V):</label>
+            <input type="number" id="inp-min" value="345" min="290" max="375" oninput="updateSim()" />
+          </div>
+          <div class="s-card" id="card-max">
+            <label data-i18n="lblMaxV">Üst Sınır (Umax - V):</label>
+            <input type="number" id="inp-max" value="415" min="385" max="450" oninput="updateSim()" />
+          </div>
+          <div class="s-card" id="card-delay">
+            <label data-i18n="lblDelay">Gecikme (1–60 sn):</label>
+            <input type="number" id="inp-delay" value="3" min="1" max="60" oninput="updateSim()" />
+          </div>
+        </div>
+
+        <div class="bar-wrap" id="delay-wrap">
+          <div class="bar-top">
+            <span id="delay-lbl">Açma Gecikme Sayacı</span>
+            <span id="delay-val">0.0 / 3.0 sn</span>
+          </div>
+          <div class="track">
+            <div class="fill" id="delay-bar"></div>
+          </div>
+        </div>
+
+        <div class="led-row">
+          <div class="led-card">
+            <div class="k" data-i18n="kNormLed">Normal LED</div>
+            <span class="pill ok" id="led-norm">YANIYOR</span>
+          </div>
+          <div class="led-card">
+            <div class="k" data-i18n="kLowLed">Düşük LED</div>
+            <span class="pill off" id="led-low">SÖNÜK</span>
+          </div>
+          <div class="led-card">
+            <div class="k" data-i18n="kHighLed">Yüksek LED</div>
+            <span class="pill off" id="led-high">SÖNÜK</span>
+          </div>
+          <div class="led-card">
+            <div class="k" data-i18n="kContact">Röle Kontağı</div>
+            <span class="pill ok" id="st-contact">KAPALI</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback" id="sim-feedback"></div>
+    </section>
+
+    <!-- SAĞ PANEL: 1.2.4.1 - 1.2.4.3 TEKNİK ÖZET -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="rightTitle">Gerilim Koruma Rölesi Çeşitleri (1.2.4)</h2>
+        <span class="badge">1.2.4.1 – 1.2.4.3</span>
+      </div>
+
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th data-i18n="thType">Röle Tipi</th>
+            <th data-i18n="thNormal">Normal Şebekede</th>
+            <th data-i18n="thFault">Sınır Dışında</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong data-i18n="rOverT">1.2.4.1 Aşırı Gerilim Kontrol Rölesi</strong></td>
+            <td data-i18n="rOverN">Çalışmaz durumdadır ve kontakları <strong>açıktır</strong>.</td>
+            <td data-i18n="rOverF">Ayarlanan değerin üzerine çıkınca çalışarak kontaklarını <strong>kapatır</strong>; normale dönünce kendiliğinden açar.</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="rUnderT">1.2.4.2 Düşük Gerilim Kontrol Rölesi</strong></td>
+            <td data-i18n="rUnderN">Çalışır durumdadır ve kontakları <strong>kapalıdır</strong>.</td>
+            <td data-i18n="rUnderF">Ayarlanan değerin altına düşünce kontaklarını <strong>açar</strong> ve enerjisi keser; normale dönünce tekrar kapanır.</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="rComboT">1.2.4.3 Gerilim Kontrol Rölesi</strong></td>
+            <td data-i18n="rComboN">Alt ve üst sınır arasındayken çalışır durumdadır, <em>Normal</em> lambası yanar ve kontakları <strong>kapalıdır</strong>.</td>
+            <td data-i18n="rComboF">Sınırların altına veya üstüne çıkınca <strong>1–60 sn</strong> gecikmeyle kontaklarını açar; yüksek/düşük lambası yanar.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info-card">
+        <h3 data-i18n="appTitle">Kullanım Alanları ve Otomatik Dönüş</h3>
+        <p data-i18n="app1"><strong>Kullanım Yerleri:</strong> Elektrik ve elektronik kumanda sistemleri, kompanzasyon panoları ve gerilim dalgalanmasından zarar görebilecek hassas devre elemanlarının korunmasında kullanılır.</p>
+        <p data-i18n="app2"><strong>Kendiliğinden Normalleşme:</strong> Her üç röle tipinde de şebeke gerilimi tekrar ayarlanan normal değer aralığına döndüğünde röle kendiliğinden normal çalışma konumuna geçer.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footerNote">MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.2.4 Aşırı ve Düşük Gerilim Koruma Röleleri</span>
+  </footer>
+
+  <script>
+    let lang = localStorage.getItem('panelSimLang') || 'tr';
+    let relayMode = 'combo'; // 'combo' | 'over' | 'under'
+    let gridV = 380;
+    let faultElapsed = 0;
+
+    const i18n = {
+      tr: {
+        backBtn: '← Ana Sayfa',
+        pageTitle: 'Aşırı ve Düşük Gerilim Koruma Röleleri',
+        simTitle: 'Şebeke Gerilimi & Röle Tepki Deneyi',
+        tCombo: 'Gerilim Kontrol Rölesi (Alt+Üst)',
+        tOver: 'Aşırı Gerilim Kontrol Rölesi',
+        tUnder: 'Düşük Gerilim Kontrol Rölesi',
+        lblGridV: 'Şebeke Faz-Faz Gerilimi (3~):',
+        qLow: 'Düşük (320V)',
+        qNorm: 'Normal (380V)',
+        qHigh: 'Yüksek (435V)',
+        lblMinV: 'Alt Sınır (Umin - V):',
+        lblMaxV: 'Üst Sınır (Umax - V):',
+        lblDelay: 'Gecikme (1–60 sn):',
+        kNormLed: 'Normal LED',
+        kLowLed: 'Düşük LED',
+        kHighLed: 'Yüksek LED',
+        kContact: 'Röle Kontağı',
+        rightTitle: 'Gerilim Koruma Rölesi Çeşitleri (1.2.4)',
+        thType: 'Röle Tipi',
+        thNormal: 'Normal Şebekede',
+        thFault: 'Sınır Dışında',
+        rOverT: '1.2.4.1 Aşırı Gerilim Kontrol Rölesi',
+        rOverN: 'Çalışmaz durumdadır ve kontakları açıktır.',
+        rOverF: 'Ayarlanan değerin üzerine çıkınca çalışarak kontaklarını kapatır; normale dönünce kendiliğinden açar.',
+        rUnderT: '1.2.4.2 Düşük Gerilim Kontrol Rölesi',
+        rUnderN: 'Çalışır durumdadır ve kontakları kapalıdır.',
+        rUnderF: 'Ayarlanan değerin altına düşünce kontaklarını açar ve enerjisini keser; normale dönünce tekrar kapanır.',
+        rComboT: '1.2.4.3 Gerilim Kontrol Rölesi',
+        rComboN: 'Alt ve üst sınır arasındayken çalışır durumdadır, Normal lambası yanar ve kontakları kapalıdır.',
+        rComboF: 'Sınırların altına veya üstüne çıkınca 1–60 sn gecikmeyle kontaklarını açar; yüksek/düşük lambası yanar.',
+        appTitle: 'Kullanım Alanları ve Otomatik Dönüş',
+        app1: 'Kullanım Yerleri: Elektrik ve elektronik kumanda sistemleri, kompanzasyon panoları ve gerilim dalgalanmasından etkilenen devrelerin korunmasında kullanılır.',
+        app2: 'Kendiliğinden Normalleşme: Şebeke gerilimi ayarlanan normal aralığa döndüğünde röle kendiliğinden normal çalışma durumuna döner.',
+        footerNote: 'MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.2.4 Aşırı ve Düşük Gerilim Koruma Röleleri',
+        lit: 'YANIYOR',
+        unlit: 'SÖNÜK',
+        na: 'YOK',
+        closed: 'KAPALI',
+        open: 'AÇIK',
+        bNorm: 'GERİLİM NORMAL',
+        bCount: 'SINIR DIŞI — GECİKME SAYIYOR',
+        bTripHigh: 'AŞIRI GERİLİM KORUMASI AKTİF!',
+        bTripLow: 'DÜŞÜK GERİLİM KORUMASI AKTİF!',
+        msgComboOk: '<strong>Normal Gerilim Aralığı:</strong> Şebeke gerilimi alt ve üst sınırlar içinde. <em>Normal</em> lambası yanıyor, kontak kapalı ve sistem enerjili.',
+        msgComboCount: '<strong>Sınır Dışı Gerilim Algılandı:</strong> Ayarlanan gecikme süresi (1–60 sn) dolduğunda röle kontağını açarak sistemi koruyacak.',
+        msgComboLow: '<strong>Düşük Gerilim Koruması:</strong> Gerilim alt sınırın altında kaldı ve gecikme süresi doldu; <em>Düşük</em> lambası yandı, röle kontağını açarak sistemin enerjisini kesti.',
+        msgComboHigh: '<strong>Aşırı Gerilim Koruması:</strong> Gerilim üst sınırın üzerine çıktı ve gecikme süresi doldu; <em>Yüksek</em> lambası yandı, röle kontağını açarak sistemin enerjisini kesti.',
+        msgOverOk: '<strong>Aşırı Gerilim Rölesi (Normal):</strong> Şebeke gerilimi sınırın altında olduğu için röle çalışmaz durumdadır ve kontakları <strong>açıktır</strong>.',
+        msgOverTrip: '<strong>Aşırı Gerilim Algılandı:</strong> Gerilim ayarlanan sınırın üzerine çıktığı için röle çalışarak kontaklarını <strong>kapattı</strong> (ikaz/açtırma devresini devreye aldı).',
+        msgUnderOk: '<strong>Düşük Gerilim Rölesi (Normal):</strong> Şebeke gerilimi normal seviyede olduğu için röle çalışır durumdadır ve kontakları <strong>kapalıdır</strong>.',
+        msgUnderTrip: '<strong>Düşük Gerilim Algılandı:</strong> Gerilim ayarlanan alt sınırın altına düştüğü için röle kontaklarını <strong>açtı</strong> ve sistemin enerjisini kesti.'
+      },
+      en: {
+        backBtn: '← Home Portal',
+        pageTitle: 'Over & Under Voltage Protection Relays',
+        simTitle: 'Mains Voltage & Relay Response Experiment',
+        tCombo: 'Voltage Control Relay (Min+Max)',
+        tOver: 'Over-Voltage Control Relay',
+        tUnder: 'Under-Voltage Control Relay',
+        lblGridV: 'Mains Line-to-Line Voltage (3~):',
+        qLow: 'Low (320V)',
+        qNorm: 'Normal (380V)',
+        qHigh: 'High (435V)',
+        lblMinV: 'Lower Limit (Umin - V):',
+        lblMaxV: 'Upper Limit (Umax - V):',
+        lblDelay: 'Delay (1–60 s):',
+        kNormLed: 'Normal LED',
+        kLowLed: 'Low LED',
+        kHighLed: 'High LED',
+        kContact: 'Relay Contact',
+        rightTitle: 'Voltage Protection Relay Types (1.2.4)',
+        thType: 'Relay Type',
+        thNormal: 'Under Normal Voltage',
+        thFault: 'Outside Set Limits',
+        rOverT: '1.2.4.1 Over-Voltage Control Relay',
+        rOverN: 'De-energized under normal voltage; contacts remain open.',
+        rOverF: 'Energizes and closes its contacts when voltage exceeds threshold; opens automatically upon recovery.',
+        rUnderT: '1.2.4.2 Under-Voltage Control Relay',
+        rUnderN: 'Energized under normal voltage; contacts remain closed.',
+        rUnderF: 'Opens its contacts to cut power when voltage drops below limit; re-closes when voltage recovers.',
+        rComboT: '1.2.4.3 Voltage Control Relay',
+        rComboN: 'Energized within min/max window; Normal LED is lit and contacts are closed.',
+        rComboF: 'Opens contacts after a 1–60 s delay if voltage goes below min or above max; lights High or Low LED.',
+        appTitle: 'Applications & Auto-Recovery',
+        app1: 'Applications: Protects electrical/electronic control circuits, compensation panels, and voltage-sensitive equipment.',
+        app2: 'Automatic Recovery: Across all three relay types, once mains voltage returns to the normal range, the relay automatically restores normal state.',
+        footerNote: 'MEGEP "Preparing the Panel for Assembly" (522EE0068) • Section 1.2.4 Over & Under Voltage Relays',
+        lit: 'LIT',
+        unlit: 'OFF',
+        na: 'N/A',
+        closed: 'CLOSED',
+        open: 'OPEN',
+        bNorm: 'VOLTAGE NORMAL',
+        bCount: 'OUT OF WINDOW — DELAY COUNTING',
+        bTripHigh: 'OVER-VOLTAGE PROTECTION ACTIVE!',
+        bTripLow: 'UNDER-VOLTAGE PROTECTION ACTIVE!',
+        msgComboOk: '<strong>Normal Voltage Window:</strong> Mains voltage is within lower and upper limits. <em>Normal</em> LED is lit, contact is closed, and system is energized.',
+        msgComboCount: '<strong>Out-of-Range Voltage Detected:</strong> Once the set delay (1–60 s) elapses, the relay will open its contact to protect the system.',
+        msgComboLow: '<strong>Under-Voltage Protection Tripped:</strong> Voltage stayed below Umin past the delay; <em>Low</em> LED lit and contact opened to disconnect power.',
+        msgComboHigh: '<strong>Over-Voltage Protection Tripped:</strong> Voltage stayed above Umax past the delay; <em>High</em> LED lit and contact opened to disconnect power.',
+        msgOverOk: '<strong>Over-Voltage Relay (Normal):</strong> Since voltage is below the upper threshold, the relay stays unactuated with contacts <strong>open</strong>.',
+        msgOverTrip: '<strong>Over-Voltage Detected:</strong> Voltage exceeded the threshold, so the relay actuated and <strong>closed</strong> its contacts.',
+        msgUnderOk: '<strong>Under-Voltage Relay (Normal):</strong> Since voltage is above the lower threshold, the relay stays energized with contacts <strong>closed</strong>.',
+        msgUnderTrip: '<strong>Under-Voltage Detected:</strong> Voltage dropped below the lower limit, so the relay <strong>opened</strong> its contacts to cut power.'
+      }
+    };
+
+    function setRelayMode(m) {
+      relayMode = m;
+      faultElapsed = 0;
+      ['combo', 'over', 'under'].forEach(id => {
+        document.getElementById('tab-' + id).classList.toggle('active', id === m);
+      });
+      document.getElementById('card-min').style.opacity = m === 'over' ? '0.4' : '1';
+      document.getElementById('card-max').style.opacity = m === 'under' ? '0.4' : '1';
+      document.getElementById('delay-wrap').style.display = m === 'combo' ? 'block' : 'none';
+      updateSim();
+    }
+
+    function setGridV(v) {
+      document.getElementById('rng-grid').value = v;
+      onVoltageSlide(v);
+    }
+
+    function onVoltageSlide(v) {
+      gridV = parseInt(v);
+      document.getElementById('grid-v-disp').textContent = gridV + ' V';
+      updateSim();
+    }
+
+    function stepSim() {
+      const dt = 0.1;
+      const uMin = parseFloat(document.getElementById('inp-min').value) || 345;
+      const uMax = parseFloat(document.getElementById('inp-max').value) || 415;
+      const delayTarget = parseFloat(document.getElementById('inp-delay').value) || 3;
+
+      if (relayMode === 'combo') {
+        const outOfRange = gridV < uMin || gridV > uMax;
+        if (outOfRange) {
+          faultElapsed = Math.min(delayTarget, +(faultElapsed + dt).toFixed(1));
+        } else {
+          faultElapsed = 0;
+        }
+      } else {
+        faultElapsed = 0;
+      }
+      updateSim();
+    }
+
+    function updateSim() {
+      const t = i18n[lang];
+      const uMin = parseFloat(document.getElementById('inp-min').value) || 345;
+      const uMax = parseFloat(document.getElementById('inp-max').value) || 415;
+      const delayTarget = parseFloat(document.getElementById('inp-delay').value) || 3;
+
+      document.getElementById('delay-val').textContent = `${faultElapsed.toFixed(1)} / ${delayTarget.toFixed(1)} sn`;
+      document.getElementById('delay-bar').style.width = `${Math.min(100, (faultElapsed / delayTarget) * 100)}%`;
+
+      const ledNorm = document.getElementById('led-norm');
+      const ledLow = document.getElementById('led-low');
+      const ledHigh = document.getElementById('led-high');
+      const stCont = document.getElementById('st-contact');
+      const badge = document.getElementById('status-badge');
+      const fb = document.getElementById('sim-feedback');
+
+      if (relayMode === 'combo') {
+        const isLow = gridV < uMin;
+        const isHigh = gridV > uMax;
+        const tripped = (isLow || isHigh) && faultElapsed >= delayTarget;
+
+        if (!isLow && !isHigh) {
+          ledNorm.textContent = t.lit; ledNorm.className = 'pill ok';
+          ledLow.textContent = t.unlit; ledLow.className = 'pill off';
+          ledHigh.textContent = t.unlit; ledHigh.className = 'pill off';
+          stCont.textContent = t.closed; stCont.className = 'pill ok';
+          badge.textContent = t.bNorm;
+          fb.className = 'feedback';
+          fb.innerHTML = t.msgComboOk;
+        } else if (!tripped) {
+          ledNorm.textContent = t.lit; ledNorm.className = 'pill warn';
+          ledLow.textContent = isLow ? t.lit : t.unlit; ledLow.className = 'pill ' + (isLow ? 'warn' : 'off');
+          ledHigh.textContent = isHigh ? t.lit : t.unlit; ledHigh.className = 'pill ' + (isHigh ? 'warn' : 'off');
+          stCont.textContent = t.closed; stCont.className = 'pill warn';
+          badge.textContent = t.bCount;
+          fb.className = 'feedback warn';
+          fb.innerHTML = t.msgComboCount;
+        } else {
+          ledNorm.textContent = t.unlit; ledNorm.className = 'pill off';
+          ledLow.textContent = isLow ? t.lit : t.unlit; ledLow.className = 'pill ' + (isLow ? 'err' : 'off');
+          ledHigh.textContent = isHigh ? t.lit : t.unlit; ledHigh.className = 'pill ' + (isHigh ? 'err' : 'off');
+          stCont.textContent = t.open; stCont.className = 'pill err';
+          badge.textContent = isHigh ? t.bTripHigh : t.bTripLow;
+          fb.className = 'feedback err';
+          fb.innerHTML = isHigh ? t.msgComboHigh : t.msgComboLow;
+        }
+      } else if (relayMode === 'over') {
+        const isHigh = gridV > uMax;
+        ledNorm.textContent = !isHigh ? t.lit : t.unlit;
+        ledNorm.className = 'pill ' + (!isHigh ? 'ok' : 'off');
+        ledLow.textContent = t.na; ledLow.className = 'pill off';
+        ledHigh.textContent = isHigh ? t.lit : t.unlit;
+        ledHigh.className = 'pill ' + (isHigh ? 'err' : 'off');
+        // 1.2.4.1: Normalde açık, aşırı gerilimde kapanır
+        stCont.textContent = isHigh ? t.closed : t.open;
+        stCont.className = 'pill ' + (isHigh ? 'warn' : 'ok');
+        badge.textContent = isHigh ? t.bTripHigh : t.bNorm;
+        fb.className = isHigh ? 'feedback warn' : 'feedback';
+        fb.innerHTML = isHigh ? t.msgOverTrip : t.msgOverOk;
+      } else if (relayMode === 'under') {
+        const isLow = gridV < uMin;
+        ledNorm.textContent = !isLow ? t.lit : t.unlit;
+        ledNorm.className = 'pill ' + (!isLow ? 'ok' : 'off');
+        ledLow.textContent = isLow ? t.lit : t.unlit;
+        ledLow.className = 'pill ' + (isLow ? 'err' : 'off');
+        ledHigh.textContent = t.na; ledHigh.className = 'pill off';
+        // 1.2.4.2: Normalde kapalı, düşük gerilimde açılır
+        stCont.textContent = isLow ? t.open : t.closed;
+        stCont.className = 'pill ' + (isLow ? 'err' : 'ok');
+        badge.textContent = isLow ? t.bTripLow : t.bNorm;
+        fb.className = isLow ? 'feedback err' : 'feedback';
+        fb.innerHTML = isLow ? t.msgUnderTrip : t.msgUnderOk;
+      }
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      localStorage.setItem('panelSimLang', lang);
+      document.documentElement.lang = lang;
+      document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      const t = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      updateSim();
+    }
+
+    setLang(lang);
+    setInterval(stepSim, 100);
+  </script>
+</body>
+</html>
