@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1.1.3 Sinyal Lambaları | Pilot Signal Lamps Simulator (TR / EN)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .back-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .back-btn:hover { background: rgba(56, 189, 248, 0.2); }
+    .title-group span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .title-group h1 { font-size: 1.08rem; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.2rem;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent); color: #0f172a; }
+    main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 920px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+      gap: 0.5rem;
+    }
+    .panel-header h2 { font-size: 1.05rem; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .stage-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.9rem;
+    }
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+    @media (max-width: 540px) {
+      .control-grid { grid-template-columns: 1fr; }
+    }
+    .ctrl-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .ctrl-card label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .opt-btn {
+      flex: 1;
+      min-width: 72px;
+      padding: 0.48rem 0.6rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      text-align: center;
+    }
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+    .color-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    select {
+      width: 100%;
+      background: #0b1220;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    select:focus { outline: none; border-color: var(--accent); }
+    .power-bar {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .power-btn {
+      flex: 1;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 2px solid var(--success);
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .power-btn.off {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+    }
+    .status-banner {
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.88rem;
+      border-left: 4px solid var(--accent);
+      background: #0b1220;
+      color: #cbd5e1;
+    }
+    .status-banner.ok { border-left-color: var(--success); }
+    .status-banner.warn { border-left-color: var(--warning); background: rgba(245, 158, 11, 0.08); }
+    .status-banner.err { border-left-color: var(--danger); background: rgba(239, 68, 68, 0.1); }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: #0b1220;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .spec-table th, .spec-table td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+    }
+    .spec-table th {
+      background: #162032;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .mount-diagram {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem;
+    }
+    .mount-diagram h3 {
+      font-size: 0.9rem;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+    .color-guide {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+    @media (max-width: 540px) {
+      .color-guide { grid-template-columns: 1fr; }
+    }
+    .cg-item {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem;
+      font-size: 0.82rem;
+    }
+    .cg-head {
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: #0b1120;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="nav-left">
+        <a href="index.html" class="back-btn" data-i18n="backBtn">← Ana Sayfa</a>
+        <div class="title-group">
+          <span>MEGEP 522EE0068 • 1.1.3</span>
+          <h1 data-i18n="pageTitle">Sinyal Lambaları ve Pano Montajı</h1>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SOL PANEL: SİNYAL LAMBASI SİMÜLATÖRÜ -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="simTitle">Sinyal Lambası Devre & Gerilim Testi</h2>
+        <span class="badge" id="state-badge">ENERJİ KESİK</span>
+      </div>
+
+      <div class="stage-box">
+        <svg viewBox="0 0 420 230" style="width:100%; max-width:420px; height:auto;" aria-label="Pilot Lamp Circuit and Cross Section">
+          <defs>
+            <radialGradient id="glow-green" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#86efac" stop-opacity="0.95"/>
+              <stop offset="55%" stop-color="#22c55e" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="glow-red" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fca5a5" stop-opacity="0.95"/>
+              <stop offset="55%" stop-color="#ef4444" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="glow-yellow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fde047" stop-opacity="0.95"/>
+              <stop offset="55%" stop-color="#eab308" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#eab308" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Sol Taraf: IEC Devre Sembolü -->
+          <text x="85" y="22" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700" id="svg-sym-title">IEC SEMBOLÜ</text>
+          <line x1="85" y1="34" x2="85" y2="75" stroke="#94a3b8" stroke-width="3" id="wire-top"/>
+          <line x1="85" y1="135" x2="85" y2="180" stroke="#94a3b8" stroke-width="3" id="wire-bot"/>
+          <circle cx="85" cy="105" r="30" fill="#111827" stroke="#cbd5e1" stroke-width="3" id="sym-circle"/>
+          <line x1="64" y1="84" x2="106" y2="126" stroke="#cbd5e1" stroke-width="3" id="sym-x1"/>
+          <line x1="106" y1="84" x2="64" y2="126" stroke="#cbd5e1" stroke-width="3" id="sym-x2"/>
+          <text x="85" y="202" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="800" id="svg-volt-lbl">220V AC</text>
+
+          <!-- Sağ Taraf: Pano Sacı Üzerinde Kesit Görünümü -->
+          <text x="285" y="22" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700" id="svg-panel-title">PANO KAPAĞI KESİTİ</text>
+
+          <!-- Pano Ön Sacı (Dikey DKP Sac) -->
+          <rect x="268" y="36" width="12" height="158" rx="2" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+          <text x="230" y="192" text-anchor="end" fill="#64748b" font-size="10" font-weight="700" id="svg-front-txt">ÖN YÜZ</text>
+          <text x="315" y="192" text-anchor="start" fill="#64748b" font-size="10" font-weight="700" id="svg-back-txt">ARKA GÖVDE</text>
+
+          <!-- Işık Halesi (Aktifken görünür) -->
+          <circle id="lamp-halo" cx="242" cy="112" r="56" fill="url(#glow-green)" opacity="0" style="transition: opacity 0.25s;"/>
+
+          <!-- Ön Yüz Bombeli Renkli Cam -->
+          <path d="M 268,84 C 236,84 236,140 268,140 Z" fill="#15803d" stroke="#cbd5e1" stroke-width="2" id="lamp-dome"/>
+
+          <!-- Arka Taraf Gövde ve Duy -->
+          <rect x="280" y="90" width="76" height="44" rx="5" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+          <!-- Ampul İç Yapısı -->
+          <rect x="286" y="102" width="38" height="20" rx="8" fill="#334155" id="bulb-body"/>
+          <line id="bulb-filament" x1="292" y1="112" x2="318" y2="112" stroke="#94a3b8" stroke-width="2.5"/>
+          <!-- Arka Klemens Vidaları -->
+          <circle cx="364" cy="100" r="5" fill="#f59e0b"/>
+          <circle cx="364" cy="124" r="5" fill="#f59e0b"/>
+          <line x1="369" y1="100" x2="395" y2="100" stroke="#94a3b8" stroke-width="2.5"/>
+          <line x1="369" y1="124" x2="395" y2="124" stroke="#94a3b8" stroke-width="2.5"/>
+        </svg>
+      </div>
+
+      <div class="control-grid">
+        <div class="ctrl-card">
+          <label data-i18n="lblColor">1. Lens Rengi (Standart)</label>
+          <div class="pill-row">
+            <button class="opt-btn active" id="col-green" onclick="setColor('green')">
+              <span class="color-dot" style="background:#22c55e;"></span><span data-i18n="cGreen">Yeşil</span>
+            </button>
+            <button class="opt-btn" id="col-red" onclick="setColor('red')">
+              <span class="color-dot" style="background:#ef4444;"></span><span data-i18n="cRed">Kırmızı</span>
+            </button>
+            <button class="opt-btn" id="col-yellow" onclick="setColor('yellow')">
+              <span class="color-dot" style="background:#eab308;"></span><span data-i18n="cYellow">Sarı</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ctrl-card">
+          <label data-i18n="lblLampType">2. Ampul Tipi ve Gövde</label>
+          <div class="pill-row">
+            <button class="opt-btn active" id="type-neon" onclick="setLampType('neon')" data-i18n="tNeon">Neon (6–380V)</button>
+            <button class="opt-btn" id="type-inc" onclick="setLampType('inc')" data-i18n="tInc">Akkor (6–36V)</button>
+          </div>
+        </div>
+
+        <div class="ctrl-card">
+          <label data-i18n="lblBulbVolt">3. Seçilen Ampul Gerilimi</label>
+          <select id="sel-bulb-v" onchange="updateSim()">
+            <option value="12">12 V</option>
+            <option value="24">24 V</option>
+            <option value="36">36 V</option>
+            <option value="220" selected>220 V</option>
+            <option value="380">380 V</option>
+          </select>
+        </div>
+
+        <div class="ctrl-card">
+          <label data-i18n="lblCircuitVolt">4. Kumanda Devre Gerilimi</label>
+          <select id="sel-circ-v" onchange="updateSim()">
+            <option value="12">12 V</option>
+            <option value="24">24 V</option>
+            <option value="36">36 V</option>
+            <option value="220" selected>220 V</option>
+            <option value="380">380 V</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="power-bar">
+        <button class="power-btn" id="btn-power" onclick="togglePower()" data-i18n="btnPowerOn">Kumanda Devresine Enerji Ver (ON)</button>
+      </div>
+
+      <div class="status-banner" id="sim-feedback"></div>
+    </section>
+
+    <!-- SAĞ PANEL: TEKNİK ÖZELLİKLER VE MONTAJ KURALLARI -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="infoTitle">Teknik Özellikler ve Pano Yerleşimi</h2>
+        <span class="badge" data-i18n="infoBadge">Vidalı / Geçmeli</span>
+      </div>
+
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th data-i18n="thType">Ampul Çeşidi</th>
+            <th data-i18n="thRange">Standart Gerilim Aralığı</th>
+            <th data-i18n="thRule">Seçim Kuralı</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong data-i18n="rowNeon">Neon Ampul</strong></td>
+            <td>6 V – 380 V</td>
+            <td data-i18n="rowNeonDesc">Yüksek kumanda gerilimlerinde (220V / 380V) ve düşük güç tüketiminde yaygın kullanılır.</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="rowInc">Akkor Flamanlı Ampul</strong></td>
+            <td>6 V – 36 V</td>
+            <td data-i18n="rowIncDesc">Düşük gerilimli kumanda devrelerinde kullanılır; yüksek gerilime bağlanırsa flaman yanar.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="color-guide">
+        <div class="cg-item">
+          <div class="cg-head" style="color:#4ade80;">● <span data-i18n="cgGreenT">Yeşil Lamba</span></div>
+          <p style="color:var(--muted);" data-i18n="cgGreenD">Sistemin / motorun normal çalışmakta veya devreye hazır olduğunu gösterir.</p>
+        </div>
+        <div class="cg-item">
+          <div class="cg-head" style="color:#fca5a5;">● <span data-i18n="cgRedT">Kırmızı Lamba</span></div>
+          <p style="color:var(--muted);" data-i18n="cgRedD">Durma, enerji varlığı, arıza veya tehlike/ikaz durumlarını bildirir.</p>
+        </div>
+        <div class="cg-item">
+          <div class="cg-head" style="color:#fde047;">● <span data-i18n="cgYellowT">Sarı Lamba</span></div>
+          <p style="color:var(--muted);" data-i18n="cgYellowD">Geçiş durumu, uyarı veya özel çalışma konumlarını işaret eder.</p>
+        </div>
+      </div>
+
+      <div class="mount-diagram">
+        <h3 data-i18n="mountTitle">Panoya Yerleştirme Kuralları (Bölüm 1.1.3 & 2.1.2)</h3>
+        <ul style="padding-left:1.2rem; color:#cbd5e1; font-size:0.86rem; display:flex; flex-direction:column; gap:0.45rem;">
+          <li data-i18n="m1"><strong>Gövde ve Cam Konumu:</strong> Vidalı veya geçmeli tip gövde tablonun arka tarafında kalır; bombeli ve renkli cam ise tablonun ön yüzünden görünür.</li>
+          <li data-i18n="m2"><strong>Gerilim Uyumu:</strong> Sinyal lambası gövdesine takılan ampul, devrenin kumanda gerilimine birebir uygun seçilmelidir.</li>
+          <li data-i18n="m3"><strong>Pano Ön Kapak Dizilimi:</strong> Pano yerleşim kurallarına göre sinyal lambaları ampermetrelerin ve kumanda şalterlerinin üst tarafında yer alır.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footerNote">MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.1.3 Sinyal Lambaları</span>
+  </footer>
+
+  <script>
+    let lang = localStorage.getItem('panelSimLang') || 'tr';
+    let currentColor = 'green';
+    let currentType = 'neon';
+    let powerOn = false;
+
+    const colorMap = {
+      green:  { off: '#14532d', on: '#22c55e', halo: 'url(#glow-green)' },
+      red:    { off: '#7f1d1d', on: '#ef4444', halo: 'url(#glow-red)' },
+      yellow: { off: '#713f12', on: '#eab308', halo: 'url(#glow-yellow)' }
+    };
+
+    const i18n = {
+      tr: {
+        backBtn: '← Ana Sayfa',
+        pageTitle: 'Sinyal Lambaları ve Pano Montajı',
+        simTitle: 'Sinyal Lambası Devre & Gerilim Testi',
+        lblColor: '1. Lens Rengi (Standart)',
+        cGreen: 'Yeşil',
+        cRed: 'Kırmızı',
+        cYellow: 'Sarı',
+        lblLampType: '2. Ampul Tipi ve Gövde',
+        tNeon: 'Neon (6–380V)',
+        tInc: 'Akkor (6–36V)',
+        lblBulbVolt: '3. Seçilen Ampul Gerilimi',
+        lblCircuitVolt: '4. Kumanda Devre Gerilimi',
+        btnPowerOn: 'Kumanda Devresine Enerji Ver (ON)',
+        btnPowerOff: 'Enerjiyi Kes (OFF)',
+        infoTitle: 'Teknik Özellikler ve Pano Yerleşimi',
+        infoBadge: 'Vidalı / Geçmeli',
+        thType: 'Ampul Çeşidi',
+        thRange: 'Standart Gerilim Aralığı',
+        thRule: 'Seçim Kuralı',
+        rowNeon: 'Neon Ampul',
+        rowNeonDesc: '6V ile 380V arası standart gerilimlere uygundur; panolarda yaygın kullanılır.',
+        rowInc: 'Akkor Flamanlı Ampul',
+        rowIncDesc: '6V ile 36V arası düşük kumanda gerilimlerinde kullanılır; yüksek gerilime dayanmaz.',
+        cgGreenT: 'Yeşil Lamba',
+        cgGreenD: 'Devrenin veya motorun normal çalıştığını ya da hazır olduğunu gösterir.',
+        cgRedT: 'Kırmızı Lamba',
+        cgRedD: 'Durma, enerji varlığı, arıza veya tehlike durumlarını gösterir.',
+        cgYellowT: 'Sarı Lamba',
+        cgYellowD: 'Uyarı, geçiş aşaması veya özel çalışma konumunu bildirir.',
+        mountTitle: 'Panoya Yerleştirme Kuralları (Bölüm 1.1.3 & 2.1.2)',
+        m1: 'Gövde ve Cam Konumu: Vidalı veya geçmeli tip gövde tablonun arka tarafında kalır; bombeli ve renkli cam tablonun ön yüzünde bulunur.',
+        m2: 'Gerilim Uyumu: Sinyal lambası gövdesine takılan ampul, devrenin kumanda gerilimine uygun seçilmelidir.',
+        m3: 'Pano Ön Kapak Dizilimi: Sinyal lambaları pano ön kapağında ampermetrelerin ve şalterlerin üst tarafında konumlandırılır.',
+        footerNote: 'MEGEP "Panoyu Montaja Hazırlama" (522EE0068) • Bölüm 1.1.3 Sinyal Lambaları',
+        svgSym: 'IEC SEMBOLÜ',
+        svgPanel: 'PANO KAPAĞI KESİTİ',
+        svgFront: 'ÖN YÜZ',
+        svgBack: 'ARKA GÖVDE',
+        bOff: 'ENERJİ KESİK',
+        bOn: 'LAMBA YANIYOR',
+        bDim: 'ZAYIF IŞIK',
+        bBurn: 'AMPUL YANDI!',
+        msgOff: '<strong>Devre Enerjisiz:</strong> Kumanda devresine enerji verildiğinde bombeli cam pano ön yüzünden ışıklı olarak görünür.',
+        msgOk: '<strong>Uygun Seçim:</strong> Ampul gerilimi ile kumanda devre gerilimi eşleşti. Sinyal lambası tam parlaklıkta ve güvenli şekilde çalışıyor.',
+        msgDim: '<strong>Düşük Gerilim Uyarısı:</strong> Devre gerilimi ampul anma geriliminden düşük olduğu için lamba sönük/zayıf yanıyor. Ampul gerilimi devre gerilimine uygun seçilmelidir.',
+        msgBurn: '<strong>Aşırı Gerilim Arızası:</strong> Seçilen ampul bu devre gerilimine uygun değil! Flaman / lamba aşırı gerilim nedeniyle hasar gördü.'
+      },
+      en: {
+        backBtn: '← Home Portal',
+        pageTitle: 'Pilot Signal Lamps & Panel Mounting',
+        simTitle: 'Signal Lamp Circuit & Voltage Test',
+        lblColor: '1. Lens Color (Standard)',
+        cGreen: 'Green',
+        cRed: 'Red',
+        cYellow: 'Yellow',
+        lblLampType: '2. Bulb Type & Holder',
+        tNeon: 'Neon (6–380V)',
+        tInc: 'Incandescent (6–36V)',
+        lblBulbVolt: '3. Selected Bulb Voltage',
+        lblCircuitVolt: '4. Control Circuit Voltage',
+        btnPowerOn: 'Energize Control Circuit (ON)',
+        btnPowerOff: 'Cut Power (OFF)',
+        infoTitle: 'Technical Specs & Panel Layout',
+        infoBadge: 'Screw / Snap-In',
+        thType: 'Bulb Type',
+        thRange: 'Standard Voltage Range',
+        thRule: 'Selection Rule',
+        rowNeon: 'Neon Bulb',
+        rowNeonDesc: 'Available for 6V to 380V standard control voltages; widely used on industrial panels.',
+        rowInc: 'Incandescent Filament Bulb',
+        rowIncDesc: 'Available for 6V to 36V low-voltage control circuits; burns out at high voltage.',
+        cgGreenT: 'Green Lamp',
+        cgGreenD: 'Indicates normal operation or ready state of a motor/circuit.',
+        cgRedT: 'Red Lamp',
+        cgRedD: 'Indicates stop state, live power presence, fault, or alarm condition.',
+        cgYellowT: 'Yellow Lamp',
+        cgYellowD: 'Indicates warning, transition state, or auxiliary operating mode.',
+        mountTitle: 'Panel Mounting Rules (Sections 1.1.3 & 2.1.2)',
+        m1: 'Body & Lens Placement: The screw or snap-in holder stays behind the panel plate, while the domed colored lens sits on the front face.',
+        m2: 'Voltage Matching: The bulb fitted inside the signal lamp holder must match the control circuit voltage.',
+        m3: 'Front Door Arrangement: Pilot lamps are mounted on the front door above ammeters and control switches.',
+        footerNote: 'MEGEP "Preparing the Panel for Assembly" (522EE0068) • Section 1.1.3 Signal Lamps',
+        svgSym: 'IEC SYMBOL',
+        svgPanel: 'PANEL DOOR CROSS-SECTION',
+        svgFront: 'FRONT FACE',
+        svgBack: 'REAR BODY',
+        bOff: 'DE-ENERGIZED',
+        bOn: 'LAMP LIT',
+        bDim: 'DIM LIGHT',
+        bBurn: 'BULB BURNED OUT!',
+        msgOff: '<strong>Circuit Off:</strong> When energized, the domed colored lens illuminates clearly on the front face of the control panel.',
+        msgOk: '<strong>Proper Match:</strong> The bulb rating matches the control circuit voltage. The signal lamp operates brightly and safely.',
+        msgDim: '<strong>Under-Voltage Warning:</strong> Circuit voltage is lower than the bulb rating, causing dim illumination. Match bulb voltage to the circuit.',
+        msgBurn: '<strong>Over-Voltage Fault:</strong> The selected bulb is not rated for this circuit voltage! The lamp failed due to over-voltage.'
+      }
+    };
+
+    function setColor(c) {
+      currentColor = c;
+      ['green', 'red', 'yellow'].forEach(col => {
+        document.getElementById('col-' + col).classList.toggle('active', col === c);
+      });
+      updateSim();
+    }
+
+    function setLampType(t) {
+      currentType = t;
+      document.getElementById('type-neon').classList.toggle('active', t === 'neon');
+      document.getElementById('type-inc').classList.toggle('active', t === 'inc');
+
+      const sel = document.getElementById('sel-bulb-v');
+      if (t === 'inc' && parseInt(sel.value) > 36) {
+        sel.value = '24';
+      }
+      updateSim();
+    }
+
+    function togglePower() {
+      powerOn = !powerOn;
+      updateSim();
+    }
+
+    function updateSim() {
+      const t = i18n[lang];
+      const bulbV = parseInt(document.getElementById('sel-bulb-v').value);
+      const circV = parseInt(document.getElementById('sel-circ-v').value);
+      const maxTypeV = currentType === 'inc' ? 36 : 380;
+
+      document.getElementById('svg-volt-lbl').textContent = circV + ' V';
+
+      const pBtn = document.getElementById('btn-power');
+      pBtn.textContent = powerOn ? t.btnPowerOff : t.btnPowerOn;
+      pBtn.classList.toggle('off', powerOn);
+
+      const dome = document.getElementById('lamp-dome');
+      const halo = document.getElementById('lamp-halo');
+      const filament = document.getElementById('bulb-filament');
+      const symCircle = document.getElementById('sym-circle');
+      const symX1 = document.getElementById('sym-x1');
+      const symX2 = document.getElementById('sym-x2');
+      const badge = document.getElementById('state-badge');
+      const fb = document.getElementById('sim-feedback');
+
+      const colObj = colorMap[currentColor];
+      halo.setAttribute('fill', colObj.halo);
+
+      if (!powerOn) {
+        dome.setAttribute('fill', colObj.off);
+        halo.setAttribute('opacity', '0');
+        filament.setAttribute('stroke', '#94a3b8');
+        filament.setAttribute('stroke-dasharray', 'none');
+        symCircle.setAttribute('stroke', '#cbd5e1');
+        symX1.setAttribute('stroke', '#cbd5e1');
+        symX2.setAttribute('stroke', '#cbd5e1');
+        badge.textContent = t.bOff;
+        fb.className = 'status-banner';
+        fb.innerHTML = t.msgOff;
+        return;
+      }
+
+      // Enerji verildiğinde kontrol
+      if (bulbV > maxTypeV || circV > bulbV * 1.15) {
+        // Ampul yandı
+        dome.setAttribute('fill', '#1f2937');
+        halo.setAttribute('opacity', '0');
+        filament.setAttribute('stroke', '#ef4444');
+        filament.setAttribute('stroke-dasharray', '4,4');
+        symCircle.setAttribute('stroke', '#ef4444');
+        symX1.setAttribute('stroke', '#ef4444');
+        symX2.setAttribute('stroke', '#ef4444');
+        badge.textContent = t.bBurn;
+        fb.className = 'status-banner err';
+        fb.innerHTML = t.msgBurn;
+      } else if (circV < bulbV * 0.8) {
+        // Zayıf ışık
+        dome.setAttribute('fill', colObj.on);
+        halo.setAttribute('opacity', '0.32');
+        filament.setAttribute('stroke', '#fde047');
+        filament.setAttribute('stroke-dasharray', 'none');
+        symCircle.setAttribute('stroke', '#f59e0b');
+        symX1.setAttribute('stroke', '#f59e0b');
+        symX2.setAttribute('stroke', '#f59e0b');
+        badge.textContent = t.bDim;
+        fb.className = 'status-banner warn';
+        fb.innerHTML = t.msgDim;
+      } else {
+        // Normal parlak yanma
+        dome.setAttribute('fill', colObj.on);
+        halo.setAttribute('opacity', '1');
+        filament.setAttribute('stroke', '#fef08a');
+        filament.setAttribute('stroke-dasharray', 'none');
+        symCircle.setAttribute('stroke', colObj.on);
+        symX1.setAttribute('stroke', colObj.on);
+        symX2.setAttribute('stroke', colObj.on);
+        badge.textContent = t.bOn;
+        fb.className = 'status-banner ok';
+        fb.innerHTML = t.msgOk;
+      }
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      localStorage.setItem('panelSimLang', lang);
+      document.documentElement.lang = lang;
+      document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      const t = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      document.getElementById('svg-sym-title').textContent = t.svgSym;
+      document.getElementById('svg-panel-title').textContent = t.svgPanel;
+      document.getElementById('svg-front-txt').textContent = t.svgFront;
+      document.getElementById('svg-back-txt').textContent = t.svgBack;
+      updateSim();
+    }
+
+    setLang(lang);
+  </script>
+</body>
+</html>
