@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1.2.5 Sigortalar | Fuses Simulator (TR / EN)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .back-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .back-btn:hover { background: rgba(56, 189, 248, 0.2); }
+    .title-group span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .title-group h1 { font-size: 1.08rem; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.2rem;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent); color: #0f172a; }
+    main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 940px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+      gap: 0.5rem;
+    }
+    .panel-header h2 { font-size: 1.05rem; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .type-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+    @media (max-width: 540px) {
+      .type-tabs { grid-template-columns: 1fr; }
+    }
+    .t-btn {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 0.58rem 0.6rem;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .t-btn:hover { border-color: var(--accent); }
+    .t-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+    .sim-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .schem-box {
+      background: #070d18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .schem-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    @media (max-width: 520px) {
+      .ctrl-grid { grid-template-columns: 1fr; }
+    }
+    .s-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.82rem;
+    }
+    .s-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .action-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .act-btn {
+      flex: 1;
+      min-width: 135px;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--danger);
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .act-btn.replace {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+    }
+    .status-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+    @media (max-width: 540px) {
+      .status-row { grid-template-columns: 1fr; }
+    }
+    .st-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+    .st-card .k { color: var(--muted); font-size: 0.72rem; margin-bottom: 0.25rem; }
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.76rem;
+    }
+    .ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .err { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .warn { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .feedback {
+      background: #0b1220;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    .feedback.err { border-left-color: var(--danger); background: rgba(239, 68, 68, 0.12); }
+    .feedback.warn { border-left-color: var(--warning); background: rgba(245, 158, 11, 0.08); }
+    .info-card {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .info-card h3 { font-size: 0.94rem; color: var(--accent); }
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      background: #0b1220;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .spec-table th, .spec-table td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.6rem;
+      text-align: left;
+    }
+    .spec-table th { background: #162032; color: var(--accent); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: #0b1120;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="nav-left">
+        <a href="index.html" class="back-btn" data-i18n="backBtn">← Ana Sayfa</a>
+        <div class="title-group">
+          <span>MEGEP 522EE0068 • 1.2.5</span>
+          <h1 data-i18n="pageTitle">Sigortalar (Fuses)</h1>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button type="button" class="lang-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+        <button type="button" class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SOL PANEL: SİGORTA GÖRSELİ, DEVRE ŞEMASI VE SİMÜLATÖRÜ -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="simTitle">Sigorta Yapısı, Devre Şeması & Atma Deneyi</h2>
+        <span class="badge" id="fuse-badge">SİGORTA SAĞLAM</span>
+      </div>
+
+      <div class="type-tabs">
+        <button type="button" class="t-btn active" id="tab-bottle" onclick="setFuseType('bottle')" data-i18n="tBottle">Buşonlu Sigorta</button>
+        <button type="button" class="t-btn" id="tab-nh" onclick="setFuseType('nh')" data-i18n="tNh">NH Bıçaklı Sigorta</button>
+        <button type="button" class="t-btn" id="tab-mcb" onclick="setFuseType('mcb')" data-i18n="tMcb">Otomatik Sigorta</button>
+      </div>
+
+      <div class="sim-box">
+        <!-- KOMPONENT GÖRSELİ + SERİ DEVRE ŞEMASI -->
+        <div class="schem-box">
+          <div class="schem-head">
+            <span data-i18n="schemTitle">Komponent Yapısı & Seri Koruma Devre Şeması</span>
+            <span id="schem-fuse-tag" style="color:#4ade80;">BUŞONLU • 16 A</span>
+          </div>
+          <svg viewBox="0 0 460 190" style="width:100%; height:auto;" aria-label="Fuse Component and Series Circuit Schematic">
+            <!-- Sol: Komponent Yapısı Görseli -->
+            <text x="115" y="18" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="800" id="svg-comp-title">KOMPONENT GÖRÜNÜMÜ</text>
+
+            <!-- Buşonlu Sigorta Yapısı -->
+            <g id="comp-bottle">
+              <rect x="75" y="34" width="80" height="136" rx="10" fill="#162032" stroke="#475569" stroke-width="2" />
+              <!-- Üst Başlık ve Sinyal Pulu -->
+              <rect x="85" y="26" width="60" height="12" rx="3" fill="#94a3b8" />
+              <circle cx="115" cy="32" r="5" fill="#eab308" id="svg-ind-flag" />
+              <!-- Gövde / Eriyen Tel ve Kum -->
+              <rect x="85" y="46" width="60" height="112" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+              <!-- Eriyen Tel -->
+              <line id="svg-fuse-wire" x1="115" y1="54" x2="115" y2="150" stroke="#4ade80" stroke-width="3" />
+              <!-- Alt Kontak -->
+              <rect x="92" y="168" width="46" height="10" rx="2" fill="#cbd5e1" />
+            </g>
+
+            <!-- NH Bıçaklı Sigorta Yapısı -->
+            <g id="comp-nh" style="display:none;">
+              <rect x="65" y="54" width="100" height="86" rx="8" fill="#1e293b" stroke="#cbd5e1" stroke-width="2" />
+              <!-- Sol ve Sağ Bıçak Kontakları -->
+              <rect x="44" y="82" width="21" height="30" rx="2" fill="#f59e0b" />
+              <rect x="165" y="82" width="21" height="30" rx="2" fill="#f59e0b" />
+              <!-- Eriyen Tel Gövde İçinde -->
+              <line id="svg-nh-wire" x1="75" y1="97" x2="155" y2="97" stroke="#4ade80" stroke-width="3.5" stroke-dasharray="6,3" />
+              <text x="115" y="76" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="800">NH BIÇAKLI</text>
+              <text x="115" y="124" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="700" id="svg-nh-note">ELLİK İLE SÖKÜLÜR</text>
+            </g>
+
+            <!-- Otomatik Sigorta Yapısı -->
+            <g id="comp-mcb" style="display:none;">
+              <rect x="75" y="34" width="80" height="136" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+              <!-- Manet (Kol) -->
+              <rect id="svg-mcb-lever" x="105" y="54" width="20" height="32" rx="3" fill="#22c55e" />
+              <text x="115" y="114" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="800">MCB</text>
+              <text x="115" y="132" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="700" id="svg-mcb-note">TERMAL + MANYETİK</text>
+              <rect x="88" y="168" width="54" height="8" rx="2" fill="#94a3b8" />
+            </g>
+
+            <!-- Sağ: Seri Bağlantı Devre Şeması -->
+            <text x="345" y="18" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="800" id="svg-circ-title">SERİ DEVRE ŞEMASI</text>
+            <line x1="345" y1="26" x2="345" y2="54" stroke="#ef4444" stroke-width="2.5" id="w-f-top" />
+            <circle cx="345" cy="26" r="3.5" fill="#ef4444" />
+            <text x="328" y="30" text-anchor="end" fill="#fca5a5" font-size="10" font-weight="800">L / R</text>
+
+            <!-- Şemada Sigorta Sembolü -->
+            <rect x="322" y="54" width="46" height="44" rx="5" fill="#162032" stroke="#4ade80" stroke-width="2" id="box-f-sym" />
+            <line id="svg-f-diag" x1="330" y1="90" x2="360" y2="62" stroke="#4ade80" stroke-width="2.5" />
+            <text x="378" y="79" fill="#cbd5e1" font-size="9.5" font-weight="800" id="svg-f-rating">16 A</text>
+
+            <line x1="345" y1="98" x2="345" y2="124" stroke="#4ade80" stroke-width="2.5" id="w-f-bot" />
+
+            <!-- Alıcı / Yük -->
+            <rect x="305" y="124" width="80" height="34" rx="6" fill="#162032" stroke="#4ade80" stroke-width="2" id="box-f-load" />
+            <text x="345" y="145" text-anchor="middle" fill="#4ade80" font-size="9.5" font-weight="800" id="svg-f-load-txt">ALICI / YÜK</text>
+
+            <line x1="345" y1="158" x2="345" y2="176" stroke="#38bdf8" stroke-width="2.2" />
+            <text x="345" y="186" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="700">N / MP</text>
+          </svg>
+        </div>
+
+        <div class="ctrl-grid">
+          <div class="s-card">
+            <div class="s-head"><span data-i18n="lblRate">Sigorta Anma Akımı (In):</span><span id="val-rate" style="color:var(--accent);">16 A</span></div>
+            <input type="range" id="rng-rate" min="2" max="100" step="2" value="16" oninput="updateSim()" />
+          </div>
+          <div class="s-card">
+            <div class="s-head"><span data-i18n="lblCurr">Devre Akımı (I):</span><span id="val-curr" style="color:var(--warning);">10 A</span></div>
+            <input type="range" id="rng-curr" min="0" max="260" step="2" value="10" oninput="updateSim()" />
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="act-btn" onclick="triggerShortCircuit()" data-i18n="btnShort">Kısa Devre Darbesi (240 A)</button>
+          <button type="button" class="act-btn replace" onclick="replaceOrResetFuse()" data-i18n="btnReset">Sigortayı Yenile / Kur</button>
+        </div>
+
+        <div class="status-row">
+          <div class="st-card">
+            <div class="k" data-i18n="kFuse">Sigorta Durumu</div>
+            <span class="pill ok" id="st-fuse">SAĞLAM</span>
+          </div>
+          <div class="st-card">
+            <div class="k" data-i18n="kIndicator">Gösterge / Manet</div>
+            <span class="pill ok" id="st-ind">NORMAL</span>
+          </div>
+          <div class="st-card">
+            <div class="k" data-i18n="kLoad">Alıcı Hattı</div>
+            <span class="pill ok" id="st-load">ENERJİLİ</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback" id="sim-feedback"></div>
+    </section>
+
+    <!-- SAĞ PANEL: 1.2.5 TEKNİK ÖZET -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="rightTitle">Sigorta Çeşitleri ve Seçim Esasları (1.2.5)</h2>
+        <span class="badge">TSE / IEC</span>
+      </div>
+
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th data-i18n="thType">Sigorta Çeşidi</th>
+            <th data-i18n="thFeat">Yapısı ve Kullanım Özelliği</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong data-i18n="fBottleT">Buşonlu Sigorta</strong></td>
+            <td data-i18n="fBottleD">Gövde, vis, buşon ve başlık kısımlarından oluşur; anma akımından büyük buşon takılmasını vis engeller. Atınca sinyal pulu atar.</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="fNhT">NH Bıçaklı Sigorta</strong></td>
+            <td data-i18n="fNhD">Büyük akımlarda ve güç devrelerinde kullanılır; değişim/söküm işlemlerinde izoleli özel <strong>ellik</strong> kullanılır.</td>
+          </tr>
+          <tr>
+            <td><strong data-i18n="fMcbT">Otomatik Sigorta</strong></td>
+            <td data-i18n="fMcbD">Termik ve manyetik açma elemanları içerir; attıktan sonra eriyen tel değiştirmeden manet kaldırılarak tekrar kurulabilir.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info-card">
+        <h3 data-i18n="ruleTitle">Koruma ve Seçicilik Kuralları (1.2.5 & 1.4.2)</h3>
+        <p data-i18n="r1"><strong>Seri Bağlantı:</strong> Sigortalar koruyacakları hat veya alıcıya seri bağlanır ve kısa devre akımlarına karşı devreyi açar.</p>
+        <p data-i18n="r2"><strong>Motor Koruma Sınırı:</strong> Sigortalar tek başına motor aşırı yükünü korumaz; motor devrelerinde aşırı akım rölesi ile birlikte kullanılır.</p>
+        <p data-i18n="r3"><strong>Selektivite:</strong> Linye sigortalarından kolon sigortalarına doğru kademeli seçicilik sağlanmalı, TSE onaylı ürünler tercih edilmelidir.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footerNote">Bölüm 1.2.5 Sigortalar • Muhammet Cem UÇAR</span>
+  </footer>
+
+  <script>
+    let lang = localStorage.getItem('panelSimLang') || 'tr';
+    let fuseType = 'bottle'; // 'bottle' | 'nh' | 'mcb'
+    let blown = false;
+
+    const i18n = {
+      tr: {
+        backBtn: '← Ana Sayfa',
+        pageTitle: 'Sigortalar (Fuses)',
+        simTitle: 'Sigorta Yapısı, Devre Şeması & Atma Deneyi',
+        schemTitle: 'Komponent Yapısı & Seri Koruma Devre Şeması',
+        tBottle: 'Buşonlu Sigorta',
+        tNh: 'NH Bıçaklı Sigorta',
+        tMcb: 'Otomatik Sigorta',
+        lblRate: 'Sigorta Anma Akımı (In):',
+        lblCurr: 'Devre Akımı (I):',
+        btnShort: 'Kısa Devre Darbesi (240 A)',
+        btnReset: 'Sigortayı Yenile / Kur',
+        kFuse: 'Sigorta Durumu',
+        kIndicator: 'Gösterge / Manet',
+        kLoad: 'Alıcı Hattı',
+        rightTitle: 'Sigorta Çeşitleri ve Seçim Esasları (1.2.5)',
+        thType: 'Sigorta Çeşidi',
+        thFeat: 'Yapısı ve Kullanım Özelliği',
+        fBottleT: 'Buşonlu Sigorta',
+        fBottleD: 'Gövde, vis, buşon ve başlık kısımlarından oluşur; anma akımından büyük buşon takılmasını vis engeller. Atınca sinyal pulu atar.',
+        fNhT: 'NH Bıçaklı Sigorta',
+        fNhD: 'Büyük akımlarda ve güç devrelerinde kullanılır; değişim ve söküm işlemlerinde izoleli ellik kullanılır.',
+        fMcbT: 'Otomatik Sigorta',
+        fMcbD: 'Termik ve manyetik açma elemanları içerir; attıktan sonra tel değiştirmeden manet kaldırılarak tekrar kurulabilir.',
+        ruleTitle: 'Koruma ve Seçicilik Kuralları (1.2.5 & 1.4.2)',
+        r1: 'Seri Bağlantı: Sigortalar koruyacakları hat veya alıcıya seri bağlanır ve kısa devre akımlarına karşı devreyi açar.',
+        r2: 'Motor Koruma Sınırı: Sigortalar tek başına motor aşırı yükünü korumaz; motor devrelerinde aşırı akım rölesi ile birlikte kullanılır.',
+        r3: 'Selektivite: Linye sigortalarından kolon sigortalarına doğru kademeli seçicilik sağlanmalı, TSE onaylı ürünler tercih edilmelidir.',
+        footerNote: 'Bölüm 1.2.5 Sigortalar • Muhammet Cem UÇAR',
+        svgCompTitle: 'KOMPONENT GÖRÜNÜMÜ',
+        svgCircTitle: 'SERİ DEVRE ŞEMASI',
+        svgNhNote: 'ELLİK İLE SÖKÜLÜR',
+        svgMcbNote: 'TERMİK + MANYETİK',
+        svgLoadTxt: 'ALICI / YÜK',
+        bOk: 'SİGORTA SAĞLAM',
+        bBlown: 'SİGORTA ATTI — DEVRE AÇIK!',
+        fOk: 'SAĞLAM',
+        fBlown: 'ATTI',
+        iNorm: 'NORMAL',
+        iFlag: 'PUL ATTI',
+        iOff: 'MANET DÜŞTÜ',
+        lOn: 'ENERJİLİ',
+        lOff: 'ENERJİ KESİK',
+        msgOk: '<strong>Normal Çalışma:</strong> Devre akımı sigorta anma akımının altında. Sigorta seri hat üzerinde kapalı ve alıcı enerjili.',
+        msgBlownBottle: '<strong>Buşonlu Sigorta Attı:</strong> Aşırı akım/kısa devre nedeniyle eriyen tel koptu, sinyal pulu fırladı ve alıcı enerjisi kesildi. Yenilemek için <strong>Sigortayı Yenile / Kur</strong> butonuna basın.',
+        msgBlownNh: '<strong>NH Bıçaklı Sigorta Attı:</strong> Yüksek akım nedeniyle sigorta attı ve alıcı beslemesi kesildi. Bıçaklı sigortalar güvenli şekilde <strong>ellik</strong> kullanılarak değiştirilir.',
+        msgBlownMcb: '<strong>Otomatik Sigorta Attı:</strong> Termik/manyetik açma mekanizması devreyi açtı ve manet düştü. Tekrar devreye almak için <strong>Sigortayı Yenile / Kur</strong> butonuna basın.'
+      },
+      en: {
+        backBtn: '← Home Portal',
+        pageTitle: 'Fuses (Sigortalar)',
+        simTitle: 'Fuse Construction, Circuit Schematic & Trip Test',
+        schemTitle: 'Component View & Series Protection Schematic',
+        tBottle: 'Cartridge / Bottle Fuse',
+        tNh: 'NH Blade Fuse',
+        tMcb: 'Miniature Circuit Breaker (MCB)',
+        lblRate: 'Fuse Rated Current (In):',
+        lblCurr: 'Circuit Current (I):',
+        btnShort: 'Short-Circuit Surge (240 A)',
+        btnReset: 'Replace / Reset Fuse',
+        kFuse: 'Fuse Status',
+        kIndicator: 'Indicator / Lever',
+        kLoad: 'Load Circuit',
+        rightTitle: 'Fuse Types & Selection Rules (1.2.5)',
+        thType: 'Fuse Type',
+        thFeat: 'Construction & Application Notes',
+        fBottleT: 'Cartridge / Bottle Fuse',
+        fBottleD: 'Consists of base, gauge piece (vis), fuse link, and screw cap; gauge prevents inserting an oversized link. Indicator pops when blown.',
+        fNhT: 'NH Blade Fuse',
+        fNhD: 'Used for high currents and power circuits; requires insulated fuse puller gloves (ellik) when replacing.',
+        fMcbT: 'Miniature Circuit Breaker (MCB)',
+        fMcbD: 'Combines thermal and magnetic trip units; can be reset by raising the lever after tripping without replacing a link.',
+        ruleTitle: 'Protection & Selectivity Rules (1.2.5 & 1.4.2)',
+        r1: 'Series Connection: Fuses connect in series with the protected circuit and clear fault/short-circuit currents.',
+        r2: 'Motor Overload Limit: Fuses alone do not protect motors against sustained overload; pair with an overload relay.',
+        r3: 'Selectivity: Maintain step-by-step selectivity from branch to feeder fuses and use TSE/IEC compliant devices.',
+        footerNote: 'Section 1.2.5 Fuses • Muhammet Cem UÇAR',
+        svgCompTitle: 'COMPONENT VIEW',
+        svgCircTitle: 'SERIES CIRCUIT SCHEMATIC',
+        svgNhNote: 'USE PULLER GLOVES',
+        svgMcbNote: 'THERMAL + MAGNETIC',
+        svgLoadTxt: 'LOAD',
+        bOk: 'FUSE INTACT',
+        bBlown: 'FUSE BLOWN — CIRCUIT OPEN!',
+        fOk: 'INTACT',
+        fBlown: 'BLOWN',
+        iNorm: 'NORMAL',
+        iFlag: 'FLAG POPPED',
+        iOff: 'LEVER TRIPPED',
+        lOn: 'ENERGIZED',
+        lOff: 'DE-ENERGIZED',
+        msgOk: '<strong>Normal Operation:</strong> Circuit current is below fuse rating. The series fuse link is intact and the load is energized.',
+        msgBlownBottle: '<strong>Bottle Fuse Blown:</strong> The fuse element melted, the indicator flag popped, and load power was cut. Press <strong>Replace / Reset Fuse</strong> to restore.',
+        msgBlownNh: '<strong>NH Blade Fuse Blown:</strong> Fault current cleared the fuse and disconnected the load. Blade fuses are handled safely using insulated gloves (<strong>ellik</strong>).',
+        msgBlownMcb: '<strong>Circuit Breaker Tripped:</strong> Thermal/magnetic trip opened the circuit and dropped the lever. Press <strong>Replace / Reset Fuse</strong> to re-close.'
+      }
+    };
+
+    function setFuseType(t) {
+      fuseType = t;
+      blown = false;
+      ['bottle', 'nh', 'mcb'].forEach(id => {
+        document.getElementById('tab-' + id).classList.toggle('active', id === t);
+        document.getElementById('comp-' + id).style.display = id === t ? 'block' : 'none';
+      });
+      updateSim();
+    }
+
+    function triggerShortCircuit() {
+      document.getElementById('rng-curr').value = 240;
+      blown = true;
+      updateSim();
+    }
+
+    function replaceOrResetFuse() {
+      blown = false;
+      const rate = parseFloat(document.getElementById('rng-rate').value) || 16;
+      const cur = parseFloat(document.getElementById('rng-curr').value) || 0;
+      if (cur > rate) {
+        document.getElementById('rng-curr').value = Math.max(0, Math.round(rate * 0.6));
+      }
+      updateSim();
+    }
+
+    function updateSim() {
+      const t = i18n[lang];
+      const rate = parseFloat(document.getElementById('rng-rate').value) || 16;
+      let curr = parseFloat(document.getElementById('rng-curr').value) || 0;
+
+      document.getElementById('val-rate').textContent = rate + ' A';
+      document.getElementById('val-curr').textContent = curr + ' A';
+
+      if (curr > rate * 1.45) {
+        blown = true;
+      }
+
+      const typeLabelMap = {
+        bottle: lang === 'tr' ? 'BUŞONLU' : 'BOTTLE',
+        nh: 'NH BIÇAKLI',
+        mcb: 'MCB'
+      };
+      document.getElementById('schem-fuse-tag').textContent = `${typeLabelMap[fuseType]} • ${rate} A`;
+      document.getElementById('svg-f-rating').textContent = `${rate} A`;
+
+      // Komponent görseli güncellemeleri
+      document.getElementById('svg-fuse-wire').setAttribute('stroke', blown ? '#ef4444' : '#4ade80');
+      document.getElementById('svg-fuse-wire').setAttribute('stroke-dasharray', blown ? '5,4' : 'none');
+      document.getElementById('svg-ind-flag').setAttribute('fill', blown ? '#ef4444' : '#eab308');
+      document.getElementById('svg-nh-wire').setAttribute('stroke', blown ? '#ef4444' : '#4ade80');
+
+      const lever = document.getElementById('svg-mcb-lever');
+      if (blown) {
+        lever.setAttribute('y', '84');
+        lever.setAttribute('fill', '#ef4444');
+      } else {
+        lever.setAttribute('y', '54');
+        lever.setAttribute('fill', '#22c55e');
+      }
+
+      // Şema hattı güncellemeleri
+      const fSym = document.getElementById('box-f-sym');
+      const fDiag = document.getElementById('svg-f-diag');
+      const fBot = document.getElementById('w-f-bot');
+      const fLoadBox = document.getElementById('box-f-load');
+      const fLoadTxt = document.getElementById('svg-f-load-txt');
+
+      if (blown) {
+        fSym.setAttribute('stroke', '#ef4444');
+        fDiag.setAttribute('stroke', '#f87171');
+        fBot.setAttribute('stroke', '#64748b');
+        fLoadBox.setAttribute('stroke', '#64748b');
+        fLoadTxt.setAttribute('fill', '#94a3b8');
+      } else {
+        fSym.setAttribute('stroke', '#4ade80');
+        fDiag.setAttribute('stroke', '#4ade80');
+        fBot.setAttribute('stroke', '#4ade80');
+        fLoadBox.setAttribute('stroke', '#4ade80');
+        fLoadTxt.setAttribute('fill', '#4ade80');
+      }
+
+      // Durum kutuları ve mesaj
+      const stFuse = document.getElementById('st-fuse');
+      const stInd = document.getElementById('st-ind');
+      const stLoad = document.getElementById('st-load');
+      const badge = document.getElementById('fuse-badge');
+      const fb = document.getElementById('sim-feedback');
+
+      if (blown) {
+        stFuse.textContent = t.fBlown; stFuse.className = 'pill err';
+        stInd.textContent = fuseType === 'mcb' ? t.iOff : (fuseType === 'bottle' ? t.iFlag : t.fBlown);
+        stInd.className = 'pill warn';
+        stLoad.textContent = t.lOff; stLoad.className = 'pill err';
+        badge.textContent = t.bBlown;
+        fb.className = 'feedback err';
+        fb.innerHTML = fuseType === 'nh' ? t.msgBlownNh : (fuseType === 'mcb' ? t.msgBlownMcb : t.msgBlownBottle);
+      } else {
+        stFuse.textContent = t.fOk; stFuse.className = 'pill ok';
+        stInd.textContent = t.iNorm; stInd.className = 'pill ok';
+        stLoad.textContent = t.lOn; stLoad.className = 'pill ok';
+        badge.textContent = t.bOk;
+        fb.className = 'feedback';
+        fb.innerHTML = t.msgOk;
+      }
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      localStorage.setItem('panelSimLang', lang);
+      document.documentElement.lang = lang;
+      document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      const t = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      document.getElementById('svg-comp-title').textContent = t.svgCompTitle;
+      document.getElementById('svg-circ-title').textContent = t.svgCircTitle;
+      document.getElementById('svg-nh-note').textContent = t.svgNhNote;
+      document.getElementById('svg-mcb-note').textContent = t.svgMcbNote;
+      document.getElementById('svg-f-load-txt').textContent = t.svgLoadTxt;
+      updateSim();
+    }
+
+    setLang(lang);
+  </script>
+</body>
+</html>
