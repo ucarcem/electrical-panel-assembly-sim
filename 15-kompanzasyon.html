@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1.5 Kompanzasyon Elemanları | Power Factor Compensation Simulator (TR / EN)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .back-btn {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .back-btn:hover { background: rgba(56, 189, 248, 0.2); }
+    .title-group span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .title-group h1 { font-size: 1.08rem; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.2rem;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 0.35rem 0.8rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .lang-btn.active { background: var(--accent); color: #0f172a; }
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+      display: grid;
+      grid-template-columns: 1.22fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.8rem;
+      gap: 0.5rem;
+    }
+    .panel-header h2 { font-size: 1.05rem; }
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .type-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+    @media (max-width: 560px) {
+      .type-tabs { grid-template-columns: 1fr; }
+    }
+    .t-btn {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 0.56rem 0.55rem;
+      border-radius: 10px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .t-btn:hover { border-color: var(--accent); }
+    .t-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+    .sim-box {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .schem-box {
+      background: #070d18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .schem-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    @media (max-width: 540px) {
+      .ctrl-grid { grid-template-columns: 1fr; }
+    }
+    .s-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.82rem;
+    }
+    .s-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      margin-top: 0.25rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    select, input[type="number"] {
+      width: 100%;
+      margin-top: 0.25rem;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.42rem 0.6rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .step-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+    }
+    @media (max-width: 560px) {
+      .step-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    .step-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      padding: 0.55rem 0.45rem;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s;
+      text-align: center;
+    }
+    .step-btn.engaged {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+    }
+    .mode-bar {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+    .m-btn {
+      flex: 1;
+      min-width: 145px;
+      padding: 0.6rem 0.8rem;
+      border-radius: 9px;
+      border: 1.5px solid var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .m-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+    }
+    .status-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+    @media (max-width: 540px) {
+      .status-row { grid-template-columns: 1fr; }
+    }
+    .st-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+    .st-card .k { color: var(--muted); font-size: 0.72rem; margin-bottom: 0.25rem; }
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.76rem;
+    }
+    .ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .warn { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .err { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .feedback {
+      background: #0b1220;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    .feedback.warn { border-left-color: var(--warning); background: rgba(245, 158, 11, 0.08); }
+    .feedback.err { border-left-color: var(--danger); background: rgba(239, 68, 68, 0.12); }
+    .calc-card {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.84rem;
+    }
+    .calc-card h3 { font-size: 0.94rem; color: var(--accent); }
+    .rec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+    }
+    .rec-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.65rem;
+    }
+    .rec-item small { display: block; color: var(--muted); font-size: 0.71rem; }
+    .rec-item strong { color: #e2e8f0; font-size: 0.84rem; }
+    .info-card {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+    }
+    .info-card h3 { font-size: 0.94rem; color: var(--accent); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      background: #0b1120;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="nav-left">
+        <a href="index.html" class="back-btn" data-i18n="backBtn">← Ana Sayfa</a>
+        <div class="title-group">
+          <span>MEGEP 522EE0068 • 1.5</span>
+          <h1 data-i18n="pageTitle">Kompanzasyon Elemanlarını Tanıma ve Seçme</h1>
+        </div>
+      </div>
+      <div class="lang-toggle">
+        <button type="button" class="lang-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+        <button type="button" class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- SOL PANEL: ELEMAN DEVRE ŞEMALARI VE OTOMATİK KOMPANZASYON SİMÜLATÖRÜ -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="simTitle">Kompanzasyon Devre Şemaları & Cos φ Deneyi</h2>
+        <span class="badge" id="cos-badge">Cos φ = 0.96 (HEDEF)</span>
+      </div>
+
+      <!-- HER BİR ELEMAN İÇİN DEVRE ŞEMASI SEÇİCİ -->
+      <div class="type-tabs">
+        <button type="button" class="t-btn active" id="tab-full" onclick="setSchemView('full')" data-i18n="tFull">1. Otomatik Kompanzasyon Şeması</button>
+        <button type="button" class="t-btn" id="tab-rgkr" onclick="setSchemView('rgkr')" data-i18n="tRgkr">2. RGKR & Akım Trafosu Şeması</button>
+        <button type="button" class="t-btn" id="tab-cap" onclick="setSchemView('cap')" data-i18n="tCap">3. Kondansatör, Kontaktör & Deşarj</button>
+      </div>
+
+      <div class="sim-box">
+        <div class="schem-box">
+          <div class="schem-head">
+            <span id="schem-caption">Otomatik Kompanzasyon Panosu Bağlantı Şeması</span>
+            <span id="schem-q-tag" style="color:#4ade80;">Q_C = 25 kVAr</span>
+          </div>
+
+          <!-- ŞEMA 1: TAM OTOMATİK KOMPANZASYON SİSTEMİ ŞEMASI -->
+          <svg id="svg-full" viewBox="0 0 470 205" style="width:100%; height:auto;" aria-label="Full Automatic Power Factor Compensation Circuit Diagram">
+            <!-- R, S, T ve N Ana Baralar -->
+            <line x1="25" y1="18" x2="445" y2="18" stroke="#ef4444" stroke-width="2.2" />
+            <text x="13" y="22" fill="#fca5a5" font-size="9.5" font-weight="800">R</text>
+            <line x1="25" y1="30" x2="445" y2="30" stroke="#f59e0b" stroke-width="2.2" />
+            <text x="13" y="34" fill="#fde68a" font-size="9.5" font-weight="800">S</text>
+            <line x1="25" y1="42" x2="445" y2="42" stroke="#a855f7" stroke-width="2.2" />
+            <text x="13" y="46" fill="#d8b4fe" font-size="9.5" font-weight="800">T</text>
+            <line x1="25" y1="188" x2="445" y2="188" stroke="#38bdf8" stroke-width="2" />
+            <text x="13" y="191" fill="#7dd3fc" font-size="9.5" font-weight="800">N</text>
+
+            <!-- R Fazı Üzerinde Akım Trafosu (k-l) -->
+            <circle cx="62" cy="18" r="6" fill="none" stroke="#38bdf8" stroke-width="2.2" />
+            <text x="62" y="10" text-anchor="middle" fill="#7dd3fc" font-size="8" font-weight="800">AT (k-l)</text>
+            <line x1="62" y1="24" x2="62" y2="76" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="3,2" />
+
+            <!-- Reaktif Güç Kontrol Rölesi (RGKR) -->
+            <rect x="34" y="76" width="96" height="86" rx="7" fill="#162032" stroke="#38bdf8" stroke-width="2" />
+            <text x="82" y="92" text-anchor="middle" fill="#38bdf8" font-size="8.5" font-weight="800">RGKR</text>
+            <text x="82" y="108" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="800" id="svg-rgkr-cos">0.96</text>
+            <text x="82" y="122" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-weight="700" id="svg-rgkr-ck">c/k = 0.25</text>
+            <!-- Röle Besleme ve Çıkış -->
+            <line x1="88" y1="18" x2="88" y2="76" stroke="#ef4444" stroke-width="1.6" />
+            <line x1="112" y1="162" x2="112" y2="188" stroke="#38bdf8" stroke-width="1.6" />
+
+            <!-- Kademe 1..4 Kontaktör + Sigorta + 3~ Kondansatör Grupları -->
+            <g id="full-steps-svg">
+              <!-- 1. Kademe (5 kVAr) -->
+              <line x1="175" y1="18" x2="175" y2="66" stroke="#94a3b8" stroke-width="1.8" />
+              <rect x="163" y="66" width="24" height="16" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" id="f-sig-1" />
+              <text x="175" y="77" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-weight="800">F1</text>
+              <line x1="175" y1="82" x2="175" y2="104" stroke="#4ade80" stroke-width="2.2" id="f-k-1" />
+              <rect x="160" y="104" width="30" height="18" rx="3" fill="#162032" stroke="#4ade80" stroke-width="1.6" id="f-cbox-1" />
+              <text x="175" y="116" text-anchor="middle" fill="#4ade80" font-size="7.5" font-weight="800">K1</text>
+              <line x1="175" y1="122" x2="175" y2="138" stroke="#4ade80" stroke-width="2" />
+              <line x1="163" y1="138" x2="187" y2="138" stroke="#4ade80" stroke-width="2.5" id="f-cap1-a" />
+              <line x1="163" y1="145" x2="187" y2="145" stroke="#4ade80" stroke-width="2.5" id="f-cap1-b" />
+              <text x="175" y="160" text-anchor="middle" fill="#cbd5e1" font-size="8" font-weight="800">5kVAr</text>
+
+              <!-- 2. Kademe (10 kVAr) -->
+              <line x1="245" y1="30" x2="245" y2="66" stroke="#94a3b8" stroke-width="1.8" />
+              <rect x="233" y="66" width="24" height="16" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" />
+              <text x="245" y="77" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-weight="800">F2</text>
+              <line x1="245" y1="82" x2="245" y2="104" stroke="#4ade80" stroke-width="2.2" id="f-k-2" />
+              <rect x="230" y="104" width="30" height="18" rx="3" fill="#162032" stroke="#4ade80" stroke-width="1.6" id="f-cbox-2" />
+              <text x="245" y="116" text-anchor="middle" fill="#4ade80" font-size="7.5" font-weight="800">K2</text>
+              <line x1="245" y1="122" x2="245" y2="138" stroke="#4ade80" stroke-width="2" />
+              <line x1="233" y1="138" x2="257" y2="138" stroke="#4ade80" stroke-width="2.5" id="f-cap2-a" />
+              <line x1="233" y1="145" x2="257" y2="145" stroke="#4ade80" stroke-width="2.5" id="f-cap2-b" />
+              <text x="245" y="160" text-anchor="middle" fill="#cbd5e1" font-size="8" font-weight="800">10kVAr</text>
+
+              <!-- 3. Kademe (10 kVAr) -->
+              <line x1="315" y1="42" x2="315" y2="66" stroke="#94a3b8" stroke-width="1.8" />
+              <rect x="303" y="66" width="24" height="16" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" />
+              <text x="315" y="77" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-weight="800">F3</text>
+              <line x1="315" y1="82" x2="315" y2="104" stroke="#4ade80" stroke-width="2.2" id="f-k-3" />
+              <rect x="300" y="104" width="30" height="18" rx="3" fill="#162032" stroke="#4ade80" stroke-width="1.6" id="f-cbox-3" />
+              <text x="315" y="116" text-anchor="middle" fill="#4ade80" font-size="7.5" font-weight="800">K3</text>
+              <line x1="315" y1="122" x2="315" y2="138" stroke="#4ade80" stroke-width="2" />
+              <line x1="303" y1="138" x2="327" y2="138" stroke="#4ade80" stroke-width="2.5" id="f-cap3-a" />
+              <line x1="303" y1="145" x2="327" y2="145" stroke="#4ade80" stroke-width="2.5" id="f-cap3-b" />
+              <text x="315" y="160" text-anchor="middle" fill="#cbd5e1" font-size="8" font-weight="800">10kVAr</text>
+
+              <!-- 4. Kademe (15 kVAr) -->
+              <line x1="385" y1="18" x2="385" y2="66" stroke="#94a3b8" stroke-width="1.8" />
+              <rect x="373" y="66" width="24" height="16" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" />
+              <text x="385" y="77" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-weight="800">F4</text>
+              <line x1="385" y1="82" x2="385" y2="104" stroke="#64748b" stroke-width="2.2" id="f-k-4" />
+              <rect x="370" y="104" width="30" height="18" rx="3" fill="#162032" stroke="#64748b" stroke-width="1.6" id="f-cbox-4" />
+              <text x="385" y="116" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-weight="800">K4</text>
+              <line x1="385" y1="122" x2="385" y2="138" stroke="#64748b" stroke-width="2" />
+              <line x1="373" y1="138" x2="397" y2="138" stroke="#64748b" stroke-width="2.5" id="f-cap4-a" />
+              <line x1="373" y1="145" x2="397" y2="145" stroke="#64748b" stroke-width="2.5" id="f-cap4-b" />
+              <text x="385" y="160" text-anchor="middle" fill="#cbd5e1" font-size="8" font-weight="800">15kVAr</text>
+            </g>
+
+            <!-- RGKR Kumanda Çıkış Hattı (K1..K4 Bobinlerine) -->
+            <line x1="130" y1="113" x2="370" y2="113" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3" />
+          </svg>
+
+          <!-- ŞEMA 2: REAKTİF GÜÇ KONTROL RÖLESİ & AKIM TRAFOSU BAĞLANTI ŞEMASI -->
+          <svg id="svg-rgkr" viewBox="0 0 470 205" style="width:100%; height:auto; display:none;" aria-label="Reactive Power Control Relay and Current Transformer Wiring">
+            <!-- Ana Şalter Sonrası R, S, T ve N -->
+            <line x1="30" y1="22" x2="440" y2="22" stroke="#ef4444" stroke-width="2.5" />
+            <text x="16" y="26" fill="#fca5a5" font-size="10" font-weight="800">R</text>
+            <line x1="30" y1="36" x2="440" y2="36" stroke="#f59e0b" stroke-width="2" />
+            <text x="16" y="40" fill="#fde68a" font-size="10" font-weight="800">S</text>
+            <line x1="30" y1="50" x2="440" y2="50" stroke="#a855f7" stroke-width="2" />
+            <text x="16" y="54" fill="#d8b4fe" font-size="10" font-weight="800">T</text>
+            <line x1="30" y1="184" x2="440" y2="184" stroke="#38bdf8" stroke-width="2" />
+            <text x="16" y="187" fill="#7dd3fc" font-size="10" font-weight="800">N</text>
+
+            <!-- Akım Trafosu (R Fazı Üzerinde, Yüklerden Önce Ana Şalterden Sonra) -->
+            <circle cx="95" cy="22" r="9" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+            <text x="95" y="10" text-anchor="middle" fill="#38bdf8" font-size="8.5" font-weight="800" id="svg-ct-rule">AKIM TRAFOSU (R FAZI)</text>
+            <line x1="88" y1="30" x2="88" y2="105" stroke="#38bdf8" stroke-width="2" />
+            <line x1="102" y1="30" x2="102" y2="125" stroke="#38bdf8" stroke-width="2" />
+            <text x="82" y="98" text-anchor="end" fill="#7dd3fc" font-size="8.5" font-weight="800">k</text>
+            <text x="110" y="122" fill="#7dd3fc" font-size="8.5" font-weight="800">l</text>
+
+            <!-- Röle Gövdesi -->
+            <rect x="135" y="72" width="175" height="96" rx="8" fill="#162032" stroke="#38bdf8" stroke-width="2" />
+            <text x="222" y="90" text-anchor="middle" fill="#38bdf8" font-size="9.5" font-weight="800">REAKTİF GÜÇ KONTROL RÖLESİ</text>
+            <text x="222" y="106" text-anchor="middle" fill="#fde68a" font-size="8.5" font-weight="700" id="svg-rgkr-detail">5–14 Kademeli • Cos φ Ölçümü</text>
+
+            <!-- Akım Girişleri k - l -->
+            <line x1="88" y1="105" x2="135" y2="105" stroke="#38bdf8" stroke-width="2" />
+            <line x1="102" y1="125" x2="135" y2="125" stroke="#38bdf8" stroke-width="2" />
+
+            <!-- Gerilim Besleme (Aynı R Fazından + Nötr) -->
+            <line x1="185" y1="22" x2="185" y2="72" stroke="#ef4444" stroke-width="2" />
+            <text x="193" y="64" fill="#fca5a5" font-size="8" font-weight="800">L (R)</text>
+            <line x1="255" y1="168" x2="255" y2="184" stroke="#38bdf8" stroke-width="2" />
+            <text x="263" y="179" fill="#7dd3fc" font-size="8" font-weight="800">N</text>
+
+            <!-- Kademe Çıkışları & Alarm Kontağı -->
+            <line x1="310" y1="95" x2="365" y2="95" stroke="#4ade80" stroke-width="2" />
+            <rect x="365" y="84" width="68" height="22" rx="4" fill="#1e293b" stroke="#4ade80" stroke-width="1.5" />
+            <text x="399" y="98" text-anchor="middle" fill="#4ade80" font-size="8" font-weight="800">C1..Cn (KADEME)</text>
+
+            <line x1="310" y1="138" x2="365" y2="138" stroke="#f59e0b" stroke-width="2" />
+            <rect x="365" y="127" width="68" height="22" rx="4" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5" />
+            <text x="399" y="141" text-anchor="middle" fill="#fde68a" font-size="8" font-weight="800">ALARM / İKAZ</text>
+          </svg>
+
+          <!-- ŞEMA 3: KONDANSATÖR GRUBU, ÖNDİRENÇLİ KONTAKTÖR & DEŞARJ DİRENCİ ŞEMASI -->
+          <svg id="svg-cap" viewBox="0 0 470 205" style="width:100%; height:auto; display:none;" aria-label="Capacitor Bank, Pre-charge Contactor and Discharge Resistor Diagram">
+            <!-- R, S, T Giriş -->
+            <line x1="150" y1="16" x2="150" y2="42" stroke="#ef4444" stroke-width="2.2" />
+            <line x1="230" y1="16" x2="230" y2="42" stroke="#f59e0b" stroke-width="2.2" />
+            <line x1="310" y1="16" x2="310" y2="42" stroke="#a855f7" stroke-width="2.2" />
+
+            <!-- NH Sigorta -->
+            <rect x="132" y="42" width="196" height="22" rx="4" fill="#162032" stroke="#38bdf8" stroke-width="1.8" />
+            <text x="230" y="56" text-anchor="middle" fill="#7dd3fc" font-size="8.5" font-weight="800">NH BIÇAKLI SİGORTA</text>
+
+            <line x1="150" y1="64" x2="150" y2="80" stroke="#94a3b8" stroke-width="2" />
+            <line x1="230" y1="64" x2="230" y2="80" stroke="#94a3b8" stroke-width="2" />
+            <line x1="310" y1="64" x2="310" y2="80" stroke="#94a3b8" stroke-width="2" />
+
+            <!-- Öndirençli Kompanzasyon Kontaktörü (2 × Ic) -->
+            <rect x="122" y="80" width="216" height="28" rx="5" fill="#162032" stroke="#f59e0b" stroke-width="1.8" />
+            <text x="230" y="97" text-anchor="middle" fill="#fde68a" font-size="8.5" font-weight="800">ÖNDİRENÇLİ KONTAKTÖR (~2 × Ic)</text>
+
+            <line x1="150" y1="108" x2="150" y2="124" stroke="#4ade80" stroke-width="2" />
+            <line x1="230" y1="108" x2="230" y2="124" stroke="#4ade80" stroke-width="2" />
+            <line x1="310" y1="108" x2="310" y2="124" stroke="#4ade80" stroke-width="2" />
+
+            <!-- Üçgen (Δ) Bağlı 3~ Kondansatör & Deşarj Dirençleri -->
+            <rect x="112" y="124" width="236" height="68" rx="7" fill="#111827" stroke="#22c55e" stroke-width="2" />
+            <text x="230" y="140" text-anchor="middle" fill="#4ade80" font-size="8.5" font-weight="800">ÜÇGEN (Δ) BAĞLI KONDANSATÖR (400V, 50Hz)</text>
+            <!-- Kapasitör Sembolleri -->
+            <line x1="142" y1="152" x2="158" y2="152" stroke="#38bdf8" stroke-width="2.5" />
+            <line x1="142" y1="158" x2="158" y2="158" stroke="#38bdf8" stroke-width="2.5" />
+            <line x1="222" y1="152" x2="238" y2="152" stroke="#38bdf8" stroke-width="2.5" />
+            <line x1="222" y1="158" x2="238" y2="158" stroke="#38bdf8" stroke-width="2.5" />
+            <line x1="302" y1="152" x2="318" y2="152" stroke="#38bdf8" stroke-width="2.5" />
+            <line x1="302" y1="158" x2="318" y2="158" stroke="#38bdf8" stroke-width="2.5" />
+            <!-- Deşarj Dirençleri Notu -->
+            <text x="230" y="179" text-anchor="middle" fill="#fde68a" font-size="8" font-weight="700">Deşarj Direnci: Enerji kesilince 1 dk içinde &lt; 50V + Gövde Topraklaması</text>
+          </svg>
+        </div>
+
+        <div class="ctrl-grid">
+          <div class="s-card">
+            <div class="s-head"><span data-i18n="lblMotorKw">Tesis Aktif Gücü P (kW):</span><span id="val-p" style="color:var(--accent);">45 kW</span></div>
+            <input type="range" id="rng-p" min="10" max="150" step="5" value="45" oninput="updateComp()" />
+          </div>
+          <div class="s-card">
+            <div class="s-head"><span data-i18n="lblCos0">Kompanzasyonsuz Cos φ1:</span><span id="val-cos1" style="color:var(--warning);">0.78</span></div>
+            <input type="range" id="rng-cos1" min="0.60" max="0.94" step="0.01" value="0.78" oninput="updateComp()" />
+          </div>
+        </div>
+
+        <div class="mode-bar">
+          <button type="button" class="m-btn active" id="btn-auto-mode" onclick="toggleAutoMode()" data-i18n="btnAuto">RGKR Modu: OTOMATİK (Hedef Cos φ ≥ 0.95)</button>
+        </div>
+
+        <div class="step-row">
+          <button type="button" class="step-btn engaged" id="step-1" onclick="toggleManualStep(0)">K1 • 5 kVAr</button>
+          <button type="button" class="step-btn engaged" id="step-2" onclick="toggleManualStep(1)">K2 • 10 kVAr</button>
+          <button type="button" class="step-btn engaged" id="step-3" onclick="toggleManualStep(2)">K3 • 10 kVAr</button>
+          <button type="button" class="step-btn" id="step-4" onclick="toggleManualStep(3)">K4 • 15 kVAr</button>
+        </div>
+
+        <div class="status-row">
+          <div class="st-card">
+            <div class="k" data-i18n="kReqQ">Gerekli Reaktif Güç (Qc)</div>
+            <span class="pill warn" id="st-qreq">21.3 kVAr</span>
+          </div>
+          <div class="st-card">
+            <div class="k" data-i18n="kActQ">Devredeki Kondansatör</div>
+            <span class="pill ok" id="st-qact">25.0 kVAr</span>
+          </div>
+          <div class="st-card">
+            <div class="k" data-i18n="kNewCos">Yeni Güç Faktörü (Cos φ2)</div>
+            <span class="pill ok" id="st-cos2">0.99 (End.)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback" id="sim-feedback"></div>
+    </section>
+
+    <!-- SAĞ PANEL: TABLO 1.19 – 1.20 SEÇİM CETVELİ VE C/K HESABI -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="rightTitle">Malzeme Seçim Cetveli & c/k Hesabı (Tablo 1.19)</h2>
+        <span class="badge">400V • 50Hz</span>
+      </div>
+
+      <div class="calc-card">
+        <h3 data-i18n="tblTitle">Tablo 1.19'a Göre Seçilen Kademe Elemanları</h3>
+        <div class="rec-grid">
+          <div class="rec-item">
+            <small data-i18n="rStepP">Seçilen Kademe Gücü</small>
+            <strong id="rec-kvar">25 kVAr (In: 36 A)</strong>
+          </div>
+          <div class="rec-item">
+            <small data-i18n="rFuseSw">NH Sigorta / Bıçaklı Şalter</small>
+            <strong id="rec-nh">63 A / 100 A</strong>
+          </div>
+          <div class="rec-item">
+            <small data-i18n="rCont">Kompanzasyon Kontaktörü</small>
+            <strong id="rec-cont">45 A (Öndirençli)</strong>
+          </div>
+          <div class="rec-item">
+            <small data-i18n="rCabDis">Kablo NYY / Deşarj Direnci</small>
+            <strong id="rec-cab">3×10 mm² / 1,5 kΩ 6W</strong>
+          </div>
+        </div>
+        <div style="margin-top:0.2rem; display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+          <label style="font-size:0.78rem; color:var(--muted);" data-i18n="lblCt">Akım Trafosu Çevirme Oranı (k):</label>
+          <select id="sel-ct" onchange="updateComp()" style="width:auto; min-width:130px; margin-top:0;">
+            <option value="20">100 / 5 A (k = 20)</option>
+            <option value="30" selected>150 / 5 A (k = 30)</option>
+            <option value="40">200 / 5 A (k = 40)</option>
+            <option value="60">300 / 5 A (k = 60)</option>
+          </select>
+          <span id="ck-out" style="font-weight:800; color:#7dd3fc; font-size:0.83rem;">c/k = 5 / 30 = 0.17</span>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3 data-i18n="rulesTitle">Kompanzasyon Kuralları (1.5.1.4 & 1.5.2.3)</h3>
+        <p data-i18n="ru1"><strong>Akım Trafosu Yeri:</strong> Reaktif güç rölesi hangi fazdan besleniyorsa (örn. R fazı) akım trafosu da aynı faza, ana şalterden sonra ve yüklerden önce bağlanmalıdır.</p>
+        <p data-i18n="ru2"><strong>Röle ve Kontaktör Seçimi:</strong> Röle 5–14 kademeli olmalı; kondansatör kontaktörleri kondansatör akımının ~2 katı anma değerinde ve <strong>öndirençli</strong> seçilmelidir.</p>
+        <p data-i18n="ru3"><strong>Deşarj Güvenliği:</strong> 400V, 50Hz üçgen bağlı kondansatörlerde enerji kesildikten sonraki <strong>1 dakika</strong> içinde uç gerilimi <strong>50 V</strong> altına düşüren deşarj direnci ve gövde topraklaması bulunmalıdır.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="footerNote">Bölüm 1.5 Kompanzasyon Elemanlarını Tanıma ve Seçme • Muhammet Cem UÇAR</span>
+  </footer>
+
+  <script>
+    let lang = localStorage.getItem('panelSimLang') || 'tr';
+    let schemView = 'full'; // 'full' | 'rgkr' | 'cap'
+    let autoMode = true;
+    const stepRatings = [5, 10, 10, 15]; // toplam 40 kVAr
+    let stepStates = [true, true, true, false];
+
+    const table119 = {
+      5:  { inA: 7,  nh: '16 A / 36 A',   cont: '9 A',   cab: '3×2,5 mm² / 31 kΩ 4W' },
+      10: { inA: 14, nh: '25 A / 36 A',   cont: '16 A',  cab: '3×4 mm² / 15 kΩ 4W' },
+      15: { inA: 22, nh: '36 A / 63 A',   cont: '32 A',  cab: '3×6 mm² / 10 kΩ 6W' },
+      20: { inA: 29, nh: '50 A / 63 A',   cont: '32 A',  cab: '3×10 mm² / 6,8 kΩ 6W' },
+      25: { inA: 36, nh: '63 A / 100 A',  cont: '45 A',  cab: '3×10 mm² / 1,5 kΩ 6W' },
+      30: { inA: 43, nh: '80 A / 100 A',  cont: '45 A',  cab: '3×16 mm² / 1,5 kΩ 6W' },
+      40: { inA: 58, nh: '100 A / 200 A', cont: '63 A',  cab: '3×25 mm² / 1,5 kΩ 6W' }
+    };
+
+    const i18n = {
+      tr: {
+        backBtn: '← Ana Sayfa',
+        pageTitle: 'Kompanzasyon Elemanlarını Tanıma ve Seçme',
+        simTitle: 'Kompanzasyon Devre Şemaları & Cos φ Deneyi',
+        tFull: '1. Otomatik Kompanzasyon Şeması',
+        tRgkr: '2. RGKR & Akım Trafosu Şeması',
+        tCap: '3. Kondansatör, Kontaktör & Deşarj',
+        lblMotorKw: 'Tesis Aktif Gücü P (kW):',
+        lblCos0: 'Kompanzasyonsuz Cos φ1:',
+        btnAutoOn: 'RGKR Modu: OTOMATİK (Hedef Cos φ ≥ 0.95)',
+        btnAutoOff: 'RGKR Modu: MANUEL (Kademelere Tıklayın)',
+        kReqQ: 'Gerekli Reaktif Güç (Qc)',
+        kActQ: 'Devredeki Kondansatör',
+        kNewCos: 'Yeni Güç Faktörü (Cos φ2)',
+        rightTitle: 'Malzeme Seçim Cetveli & c/k Hesabı (Tablo 1.19)',
+        tblTitle: 'Tablo 1.19'a Göre Seçilen Kademe Elemanları',
+        rStepP: 'Seçilen Kademe Gücü',
+        rFuseSw: 'NH Sigorta / Bıçaklı Şalter',
+        rCont: 'Kompanzasyon Kontaktörü',
+        rCabDis: 'Kablo NYY / Deşarj Direnci',
+        lblCt: 'Akım Trafosu Çevirme Oranı (k):',
+        rulesTitle: 'Kompanzasyon Kuralları (1.5.1.4 & 1.5.2.3)',
+        ru1: 'Akım Trafosu Yeri: Reaktif güç rölesi hangi fazdan besleniyorsa (örn. R fazı) akım trafosu da aynı faza, ana şalterden sonra ve yüklerden önce bağlanmalıdır.',
+        ru2: 'Röle ve Kontaktör Seçimi: Röle 5–14 kademeli olmalı; kondansatör kontaktörleri kondansatör akımının ~2 katı anma değerinde ve öndirençli seçilmelidir.',
+        ru3: 'Deşarj Güvenliği: 400V, 50Hz üçgen bağlı kondansatörlerde enerji kesildikten sonraki 1 dakika içinde uç gerilimi 50 V altına düşüren deşarj direnci ve gövde topraklaması bulunmalıdır.',
+        footerNote: 'Bölüm 1.5 Kompanzasyon Elemanlarını Tanıma ve Seçme • Muhammet Cem UÇAR',
+        capFull: 'Otomatik Kompanzasyon Panosu Bağlantı Şeması',
+        capRgkr: 'Reaktif Güç Kontrol Rölesi & Akım Trafosu Bağlantısı',
+        capCap: 'Kondansatör Grubu, Öndirençli Kontaktör & Deşarj Direnci',
+        msgOk: '<strong>Kompanzasyon Başarılı:</strong> Devredeki kondansatör kademeleri reaktif gücü dengeledi ve güç faktörü ceza sınırlarının üzerine (<strong>Cos φ ≥ 0.95</strong>) yükseltildi.',
+        msgLow: '<strong>Endüktif Reaktif Güç Yüksek (Eksik Kompanzasyon):</strong> Devredeki kondansatör kapasitesi yetersiz; güç faktörü 0,95'in altında kaldı. Daha fazla kademe devreye alınmalıdır.',
+        msgCap: '<strong>Uyarı — Aşırı Kompanzasyon (Kapasitif Bölge!):</strong> Gereğinden fazla kondansatör devrede! Sistem kapasitif bölgeye geçti; RGKR fazla kademeleri devreden çıkarmalıdır.'
+      },
+      en: {
+        backBtn: '← Home Portal',
+        pageTitle: 'Power Factor Compensation Components & Selection',
+        simTitle: 'Compensation Circuit Schematics & Cos φ Experiment',
+        tFull: '1. Full Auto-Compensation Diagram',
+        tRgkr: '2. Relay & Current Transformer Wiring',
+        tCap: '3. Capacitor, Contactor & Discharge',
+        lblMotorKw: 'Plant Active Power P (kW):',
+        lblCos0: 'Uncompensated Cos φ1:',
+        btnAutoOn: 'Relay Mode: AUTOMATIC (Target Cos φ ≥ 0.95)',
+        btnAutoOff: 'Relay Mode: MANUAL (Toggle Steps Below)',
+        kReqQ: 'Required Reactive Power (Qc)',
+        kActQ: 'Active Capacitor Bank',
+        kNewCos: 'Compensated Power Factor',
+        rightTitle: 'Component Selection Table & c/k Ratio (Table 1.19)',
+        tblTitle: 'Selected Bank Components per Table 1.19',
+        rStepP: 'Selected Bank Rating',
+        rFuseSw: 'NH Fuse / Knife Switch',
+        rCont: 'Capacitor Contactor',
+        rCabDis: 'NYY Cable / Discharge Resistor',
+        lblCt: 'Current Transformer Ratio (k):',
+        rulesTitle: 'Compensation Design Rules (1.5.1.4 & 1.5.2.3)',
+        ru1: 'CT Placement: Install the current transformer on the exact same phase supplying the relay (e.g., Phase R), after the main switch and before all loads.',
+        ru2: 'Relay & Contactor Sizing: Use a 5–14 step relay; size capacitor contactors at ~2× capacitor current with pre-insertion damping resistors.',
+        ru3: 'Discharge Safety: Delta-connected 400V 50Hz capacitors must include discharge resistors reducing terminal voltage below 50 V within 1 minute of disconnection, plus frame grounding.',
+        footerNote: 'Section 1.5 Power Factor Compensation Components • Muhammet Cem UÇAR',
+        capFull: 'Automatic Power Factor Correction Panel Schematic',
+        capRgkr: 'Reactive Power Control Relay & CT Connection Diagram',
+        capCap: 'Capacitor Bank, Pre-Charge Contactor & Discharge Resistor',
+        msgOk: '<strong>Compensation Optimal:</strong> Active capacitor steps balanced the inductive reactive power, raising power factor into the target range (<strong>Cos φ ≥ 0.95</strong>).',
+        msgLow: '<strong>Under-Compensated (High Inductive Load):</strong> Active capacitance is below target; power factor remains below 0.95. Engage additional capacitor steps.',
+        msgCap: '<strong>Warning — Over-Compensated (Leading / Capacitive!):</strong> Excessive capacitance is connected, pushing the system capacitive. Disconnect excess steps.'
+      }
+    };
+
+    function setSchemView(v) {
+      schemView = v;
+      ['full', 'rgkr', 'cap'].forEach(id => {
+        document.getElementById('tab-' + id).classList.toggle('active', id === v);
+        document.getElementById('svg-' + id).style.display = id === v ? 'block' : 'none';
+      });
+      const t = i18n[lang];
+      document.getElementById('schem-caption').textContent =
+        v === 'full' ? t.capFull : (v === 'rgkr' ? t.capRgkr : t.capCap);
+    }
+
+    function toggleAutoMode() {
+      autoMode = !autoMode;
+      updateComp();
+    }
+
+    function toggleManualStep(idx) {
+      autoMode = false;
+      stepStates[idx] = !stepStates[idx];
+      updateComp();
+    }
+
+    function updateComp() {
+      const t = i18n[lang];
+      const P = parseFloat(document.getElementById('rng-p').value) || 45;
+      const cos1 = parseFloat(document.getElementById('rng-cos1').value) || 0.78;
+      const ctK = parseFloat(document.getElementById('sel-ct').value) || 30;
+
+      document.getElementById('val-p').textContent = P + ' kW';
+      document.getElementById('val-cos1').textContent = cos1.toFixed(2);
+
+      // Q_req = P * (tan(acos(cos1)) - tan(acos(0.96)))
+      const phi1 = Math.acos(cos1);
+      const phiTarget = Math.acos(0.96);
+      const qInd = P * Math.tan(phi1);
+      const qTarget = P * Math.tan(phiTarget);
+      const qReq = Math.max(0, qInd - qTarget);
+
+      if (autoMode) {
+        // Greedy selection of steps [5, 10, 10, 15] to reach >= qReq without heavy overcompensation
+        let bestMask = [false, false, false, false];
+        let bestDiff = 9999;
+        for (let m = 0; m < 16; m++) {
+          let sum = 0;
+          for (let i = 0; i < 4; i++) {
+            if (m & (1 << i)) sum += stepRatings[i];
+          }
+          const qNet = qInd - sum;
+          const sApp = Math.hypot(P, qNet);
+          const c2 = sApp > 0 ? P / sApp : 1;
+          const penalty = qNet < -1.5 ? 50 : 0; // avoid capacitive
+          const diff = Math.abs(sum - qReq) + penalty + (c2 < 0.95 ? 10 : 0);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestMask = [0, 1, 2, 3].map(i => Boolean(m & (1 << i)));
+          }
+        }
+        stepStates = bestMask;
+      }
+
+      const qAct = stepStates.reduce((acc, on, i) => acc + (on ? stepRatings[i] : 0), 0);
+      const qNet = qInd - qAct;
+      const sNew = Math.hypot(P, qNet);
+      const cos2 = sNew > 0 ? Math.min(1, P / sNew) : 1;
+      const isCapacitive = qNet < -0.5;
+
+      const aBtn = document.getElementById('btn-auto-mode');
+      aBtn.textContent = autoMode ? t.btnAutoOn : t.btnAutoOff;
+      aBtn.classList.toggle('active', autoMode);
+
+      // Kademe butonları ve şema güncelleme
+      stepStates.forEach((on, i) => {
+        const idx = i + 1;
+        document.getElementById('step-' + idx).classList.toggle('engaged', on);
+        const col = on ? '#4ade80' : '#64748b';
+        document.getElementById('f-k-' + idx).setAttribute('stroke', col);
+        document.getElementById('f-cbox-' + idx).setAttribute('stroke', col);
+        document.getElementById('f-cap' + idx + '-a').setAttribute('stroke', col);
+        document.getElementById('f-cap' + idx + '-b').setAttribute('stroke', col);
+      });
+
+      const ckVal = (5 / ctK).toFixed(2);
+      document.getElementById('ck-out').textContent = `c/k = 5 / ${ctK} = ${ckVal}`;
+      document.getElementById('svg-rgkr-ck').textContent = `c/k = ${ckVal}`;
+      document.getElementById('svg-rgkr-cos').textContent = cos2.toFixed(2);
+      document.getElementById('schem-q-tag').textContent = `Qc = ${qAct} kVAr`;
+
+      document.getElementById('st-qreq').textContent = `${qReq.toFixed(1)} kVAr`;
+      document.getElementById('st-qact').textContent = `${qAct.toFixed(1)} kVAr`;
+
+      const cosEl = document.getElementById('st-cos2');
+      const dirLabel = isCapacitive ? ' (Kap.)' : ' (End.)';
+      cosEl.textContent = cos2.toFixed(2) + dirLabel;
+
+      const badge = document.getElementById('cos-badge');
+      const fb = document.getElementById('sim-feedback');
+
+      if (isCapacitive) {
+        cosEl.className = 'pill err';
+        badge.textContent = `Cos φ = ${cos2.toFixed(2)} (KAPASİTİF!)`;
+        fb.className = 'feedback err';
+        fb.innerHTML = t.msgCap;
+      } else if (cos2 < 0.95) {
+        cosEl.className = 'pill warn';
+        badge.textContent = `Cos φ = ${cos2.toFixed(2)} (DÜŞÜK)`;
+        fb.className = 'feedback warn';
+        fb.innerHTML = t.msgLow;
+      } else {
+        cosEl.className = 'pill ok';
+        badge.textContent = `Cos φ = ${cos2.toFixed(2)} (UYGUN)`;
+        fb.className = 'feedback';
+        fb.innerHTML = t.msgOk;
+      }
+
+      // Tablo 1.19 öneri kutusu güncelleme
+      const keys = [5, 10, 15, 20, 25, 30, 40];
+      const chosenKey = keys.find(k => k >= Math.max(5, qAct)) || 40;
+      const row = table119[chosenKey];
+      document.getElementById('rec-kvar').textContent = `${chosenKey} kVAr (In: ${row.inA} A)`;
+      document.getElementById('rec-nh').textContent = row.nh;
+      document.getElementById('rec-cont').textContent = `${row.cont} (${lang === 'tr' ? 'Öndirençli' : 'Pre-charge'})`;
+      document.getElementById('rec-cab').textContent = row.cab;
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      localStorage.setItem('panelSimLang', lang);
+      document.documentElement.lang = lang;
+      document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      const t = i18n[lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      setSchemView(schemView);
+      updateComp();
+    }
+
+    setLang(lang);
+  </script>
+</body>
+</html>
