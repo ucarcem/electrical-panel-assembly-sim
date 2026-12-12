@@ -36,7 +36,7 @@
       z-index: 50;
     }
     .nav-container {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 1rem 1.5rem;
       display: flex;
@@ -86,7 +86,7 @@
     }
     main {
       flex: 1;
-      max-width: 1120px;
+      max-width: 1160px;
       width: 100%;
       margin: 0 auto;
       padding: 2.5rem 1.5rem 4rem;
@@ -150,7 +150,7 @@
       align-items: center;
       margin-bottom: 1.25rem;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.75rem;
     }
     .section-header h2 {
       font-size: 1.3rem;
@@ -158,7 +158,7 @@
     }
     .filter-pills {
       display: flex;
-      gap: 0.5rem;
+      gap: 0.45rem;
       flex-wrap: wrap;
     }
     .pill {
@@ -168,6 +168,7 @@
       padding: 0.35rem 0.85rem;
       border-radius: 999px;
       font-size: 0.82rem;
+      font-weight: 600;
       cursor: pointer;
       transition: 0.2s;
     }
@@ -226,11 +227,11 @@
       border: 1px solid rgba(245, 158, 11, 0.3);
     }
     .card h3 {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       margin-bottom: 0.55rem;
     }
     .card p {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--muted);
       margin-bottom: 1.25rem;
     }
@@ -240,8 +241,13 @@
       align-items: center;
       padding-top: 0.9rem;
       border-top: 1px solid rgba(51, 65, 85, 0.7);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
+      gap: 0.5rem;
+    }
+    .card-footer code {
+      font-size: 0.78rem;
+      color: #cbd5e1;
     }
     .btn-link {
       display: inline-flex;
@@ -253,8 +259,9 @@
       font-weight: 700;
       padding: 0.45rem 0.9rem;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       transition: background 0.2s;
+      white-space: nowrap;
     }
     .btn-link:hover {
       background: #7dd3fc;
@@ -264,9 +271,10 @@
       color: var(--muted);
       padding: 0.45rem 0.9rem;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: not-allowed;
+      white-space: nowrap;
     }
     .roadmap {
       display: grid;
@@ -298,10 +306,6 @@
       font-size: 0.85rem;
       background: #0b1120;
     }
-    footer a {
-      color: var(--accent);
-      text-decoration: none;
-    }
   </style>
 </head>
 <body>
@@ -312,122 +316,307 @@
         <span data-i18n="navTitle">Pano Montaj & Kumanda Simülatörleri</span>
       </a>
       <div class="lang-toggle" role="group" aria-label="Language Switcher">
-        <button class="lang-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
-        <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+        <button type="button" class="lang-btn active" id="btn-tr" onclick="setLang('tr')">TR</button>
+        <button type="button" class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
       </div>
     </div>
   </header>
 
   <main>
     <section class="hero">
-      <div class="hero-tag" data-i18n="heroTag">MEGEP Elektrik-Elektronik Teknolojisi • Açık Eğitim Portalı</div>
+      <div class="hero-tag" data-i18n="heroTag">Elektrik-Elektronik Teknolojisi • Açık Eğitim Simülatörleri</div>
       <h1 data-i18n="heroTitle">Panoyu Montaja Hazırlama — Etkileşimli Simülasyonlar</h1>
       <p data-i18n="heroDesc">
-        Elektrik panolarında kullanılan kumanda elemanları, koruma röleleri, sigortalar, bağlantı şemaları ve pano yerleşim kurallarını tarayıcı üzerinde etkileşimli deneylerle öğrenin.
+        Elektrik panolarında kullanılan kumanda elemanları, koruma röleleri, sigortalar, şalterler, kompanzasyon sistemleri ve bağlantı şemalarını tarayıcı üzerinde etkileşimli deneylerle öğrenin.
       </p>
       <div class="stats-bar">
-        <span><strong data-i18n="stat1Label">Kaynak Modül:</strong> 522EE0068</span>
+        <span><strong data-i18n="stat1Label">Yayındaki Simülasyon:</strong> 15 Modül (Bölüm 1.1 – 1.5)</span>
         <span><strong data-i18n="stat2Label">Dil Desteği:</strong> Türkçe / English</span>
-        <span><strong data-i18n="stat3Label">Lisans:</strong> MIT (Kod) • Eğitim Amaçlı</span>
+        <span><strong data-i18n="stat3Label">Hazırlayan:</strong> Muhammet Cem UÇAR</span>
       </div>
     </section>
 
     <div class="section-header">
       <h2 data-i18n="simSectionTitle">Etkileşimli Simülasyon Modülleri</h2>
       <div class="filter-pills">
-        <button class="pill active" onclick="filterCards('all', this)" data-i18n="filterAll">Tümü</button>
-        <button class="pill" onclick="filterCards('ready', this)" data-i18n="filterReady">Yayında</button>
-        <button class="pill" onclick="filterCards('soon', this)" data-i18n="filterSoon">Planlanan</button>
+        <button type="button" class="pill active" onclick="filterCards('all', this)" data-i18n="filterAll">Tümü (17)</button>
+        <button type="button" class="pill" onclick="filterCards('ready', this)" data-i18n="filterReady">Yayında (15)</button>
+        <button type="button" class="pill" onclick="filterCards('control', this)" data-i18n="filterControl">1.1 Kumanda (7)</button>
+        <button type="button" class="pill" onclick="filterCards('protect', this)" data-i18n="filterProtect">1.2 Koruma (5)</button>
+        <button type="button" class="pill" onclick="filterCards('power', this)" data-i18n="filterPower">1.3–1.5 Şalter & Kompanzasyon (3)</button>
+        <button type="button" class="pill" onclick="filterCards('soon', this)" data-i18n="filterSoon">Planlanan (2)</button>
       </div>
     </div>
 
     <section class="grid" id="sim-grid">
-      <article class="card" data-status="soon">
+      <!-- 01 -->
+      <article class="card" data-status="ready" data-cat="control">
         <div>
           <div class="card-top">
             <span class="module-code">1.1.1 • CAM SWITCH</span>
-            <span class="status status-soon" data-i18n="statusSoon">Sırada</span>
-          </div>
-          <h3 data-i18n="c1Title">Paket Şalterler ve Çalışma Diyagramı</h3>
-          <p data-i18n="c1Desc">Eksantrik dilim yapısı, 0-1-2 konum geçişleri ve kontak açma/kapama diyagramı (X işaretleri) simülasyonu.</p>
-        </div>
-        <div class="card-footer">
-          <span><code>01-paket-salter.html</code></span>
-          <a href="01-paket-salter.html" class="btn-link">Aç →</a>
-        </div>
-      </article>
-
-      <article class="card" data-status="soon">
-        <div>
-          <div class="card-top">
-            <span class="module-code">1.1.2 – 1.1.5 • CONTROL</span>
-            <span class="status status-soon" data-i18n="statusSoon">Sırada</span>
-          </div>
-          <h3 data-i18n="c2Title">Butonlar, Sinyal Lambaları ve Zaman Röleleri</h3>
-          <p data-i18n="c2Desc">Start-Stop butonları, sınır anahtarları, çekmede/düşmede gecikmeli ve çift zaman ayarlı röle deneyleri.</p>
-        </div>
-        <div class="card-footer">
-          <span><code>02-buton-zaman-rolesi.html</code></span>
-          <span class="btn-disabled" data-i18n="btnSoon">Hazırlanıyor</span>
-        </div>
-      </article>
-
-      <article class="card" data-status="ready">
-        <div>
-          <div class="card-top">
-            <span class="module-code">1.2.3 • PROTECTION</span>
             <span class="status status-ready" data-i18n="statusReady">Hazır</span>
           </div>
-          <h3 data-i18n="c3Title">Faz Sırası ve Motor Koruma Rölesi (Şekil 1.21)</h3>
-          <p data-i18n="c3Desc">R-S-T faz sırası değişimi, mühürleme devresi (K1) ve ters dönüş korumasının canlı devre simülasyonu.</p>
+          <h3 data-i18n="c01Title">Paket Şalterler ve Çalışma Diyagramı</h3>
+          <p data-i18n="c01Desc">Eksantrik dilim mekanizması, 0-1-2 konum geçişleri, yaylı geri dönüş ve kontak çalışma diyagramı (X işaretleri).</p>
         </div>
         <div class="card-footer">
-          <span><code>faz-sirasi-rolesi.html</code></span>
-          <a href="faz-sirasi-rolesi.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
+          <code>01-paket-salter.html</code>
+          <a href="01-paket-salter.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
         </div>
       </article>
 
-      <article class="card" data-status="ready">
+      <!-- 02 -->
+      <article class="card" data-status="ready" data-cat="control">
         <div>
           <div class="card-top">
-            <span class="module-code">1.2.5.2 • FUSES</span>
+            <span class="module-code">1.1.2 • PUSHBUTTONS</span>
             <span class="status status-ready" data-i18n="statusReady">Hazır</span>
           </div>
-          <h3 data-i18n="c4Title">Buşonlu Sigorta İç Yapısı ve Çalışması</h3>
-          <p data-i18n="c4Desc">Vis kontak engeli, eriyen tel, kuvartz kumu ark sönümlemesi ve sinyal pulu mekanizması.</p>
+          <h3 data-i18n="c02Title">Kumanda Butonları ve Sembolleri</h3>
+          <p data-i18n="c02Desc">Start (NO), Stop (NC), çekmeli, iki yollu (jog), kenetlemeli ve kalıcı tip butonların canlı kontak simülasyonu.</p>
         </div>
         <div class="card-footer">
-          <span><code>busonlu-sigorta.html</code></span>
-          <a href="busonlu-sigorta.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
+          <code>02-kumanda-butonlari.html</code>
+          <a href="02-kumanda-butonlari.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
         </div>
       </article>
 
-      <article class="card" data-status="soon">
+      <!-- 03 -->
+      <article class="card" data-status="ready" data-cat="control">
+        <div>
+          <div class="card-top">
+            <span class="module-code">1.1.3 • SIGNAL LAMPS</span>
+            <span class="status status-ready" data-i18n="statusReady">Hazır</span>
+          </div>
+          <h3 data-i18n="c03Title">Sinyal Lambaları ve Pano Montajı</h3>
+          <p data-i18n="c03Desc">Yeşil, kırmızı, sarı lensler; neon ve akkor ampullerin devre gerilimi uyumu ve pano kapağı kesit görünümü.</p>
+        </div>
+        <div class="card-footer">
+          <code>03-sinyal-lambalari.html</code>
+          <a href="03-sinyal-lambalari.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
+        </div>
+      </article>
+
+      <!-- 04 -->
+      <article class="card" data-status="ready" data-cat="control">
+        <div>
+          <div class="card-top">
+            <span class="module-code">1.1.4 • LIMIT SWITCHES</span>
+            <span class="status status-ready" data-i18n="statusReady">Hazır</span>
+          </div>
+          <h3 data-i18n="c04Title">Sınır Anahtarları (Limit Switches)</h3>
+          <p data-i18n="c04Desc">Makaralı, pimli ve manyetik sınır anahtarları; ani temaslı/kalıcı modlar ve pimli tipte kurs aşımı deneyi.</p>
+        </div>
+        <div class="card-footer">
+          <code>04-sinir-anahtarlari.html</code>
+          <a href="04-sinir-anahtarlari.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
+        </div>
+      </article>
+
+      <!-- 05 -->
+      <article class="card" data-status="ready" data-cat="control">
+        <div>
+          <div class="card-top">
+            <span class="module-code">1.1.5 • TIME RELAYS</span>
+            <span class="status status-ready" data-i18n="statusReady">Hazır</span>
+          </div>
+          <h3 data-i18n="c05Title">Zaman Röleleri (Çekmede / Düşmede Gecikmeli)</h3>
+          <p data-i18n="c05Desc">Canlı kontak şeması, çekmede/düşmede gecikmeli, flaşör, yıldız-üçgen geçişi ve RC süre hesaplayıcı.</p>
+        </div>
+        <div class="card-footer">
+          <code>05-zaman-roleleri.html</code>
+          <a href="05-zaman-roleleri.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
+        </div>
+      </article>
+
+      <!-- 06 -->
+      <article class="card" data-status="ready" data-cat="control">
+        <div>
+          <div class="card-top">
+            <span class="module-code">1.1.6 • CONTACTORS</span>
+            <span class="status status-ready" data-i18n="statusReady">Hazır</span>
+          </div>
+          <h3 data-i18n="c06Title">Kontaktörler ve AC-3 Seçim Hesabı</h3>
+          <p data-i18n="c06Desc">AC bakır kısa devre halkası, DC anti-manyetik pul, palet hareketi ve AC-3 kapama/kesme kapasite hesabı.</p>
+        </div>
+        <div class="card-footer">
+          <code>06-kontaktörler.html</code>
+          <a href="06-kontaktörler.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
+        </div>
+      </article>
+
+      <!-- 07 -->
+      <article class="card" data-status="ready" data-cat="control">
+        <div>
+          <div class="card-top">
+            <span class="module-code">1.1.7 • RELAYS</span>
+            <span class="status status-ready" data-i18n="statusReady">Hazır</span>
+          </div>
+          <h3 data-i18n="c07Title">Röleler ve Devreye Göre Seçim Kontrolü</h3>
+          <p data-i18n="c07Desc">Elektromıknatıs, palet, plastik pul, paralel C1 kondansatörü ve bobin gerilimi/kontak akımı uygunluk testi.</p>
+        </div>
+        <div class="card-footer">
+          <code>07-roleler.html</code>
+          <a href="07-roleler.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
+        </div>
+      </article>
+
+      <!-- 08 -->
+      <article class="card" data-status="ready" data-cat="protect">
+        <div>
+          <div class="card-top">
+            <span class="module-code">1.2.1 • OVERCURRENT</span>
+            <span class="status status-ready" data-i18n="statusReady">Hazır</span>
+          </div>
+          <h3 data-i18n="c08Title">Aşırı Akım Röleleri (Termik / Manyetik)</h3>
+          <p data-i18n="c08Desc">Seri güç hattı ve kumanda NC kontağı şeması, kısa süreli kalkış akımı toleransı ve kurma (reset) deneyi.</p>
+        </div>
+        <div class="card-footer">
+          <code>08-asiri-akim-roleleri.html</code>
+          <a href="08-asiri-akim-roleleri.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
+        </div>
+      </article>
+
+      <!-- 09 -->
+      <article class="card" data-status="ready" data-cat="protect">
+        <div>
+          <div class="card-top">
+            <span class="module-code">1.2.2 • PHASE FAILURE</span>
+            <span class="status status-ready" data-i18n="statusReady">Hazır</span>
+          </div>
+          <h3 data-i18n="c09Title">Faz Koruma Röleleri (İki Faza Kalma)</h3>
+          <p data-i18n="c09Desc">R-S-T faz kesme/geri açma butonları, ~1,5 sn koruma tepkisi, 15 kW sınırı kuralı ve canlı bağlantı şeması.</p>
+        </div>
+        <div class="card-footer">
+          <code>09-faz-koruma-rolesi.html</code>
+          <a href="09-faz-koruma-rolesi.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
+        </div>
+      </article>
+
+      <!-- 10 -->
+      <article class="card" data-status="ready" data-cat="protect">
+        <div>
+          <div class="card-top">
+            <span class="module-code">1.2.3 • PHASE SEQUENCE</span>
+            <span class="status status-ready" data-i18n="statusReady">Hazır</span>
+          </div>
+          <h3 data-i10n="c10Title">Faz Sırası ve Motor Koruma Rölesi (Şekil 1.21)</h3>
+          <p data-i18n="c10Desc">R-S-T faz sırası değişimi, Start/Stop ve K1 mühürleme devresi şeması ile ters dönüş koruma simülasyonu.</p>
+        </div>
+        <div class="card-footer">
+          <code>10-faz-sirasi-rolesi.html</code>
+          <a href="10-faz-sirasi-rolesi.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
+        </div>
+      </article>
+
+      <!-- 11 -->
+      <article class="card" data-status="ready" data-cat="protect">
+        <div>
+          <div class="card-top">
+            <span class="module-code">1.2.4 • VOLTAGE RELAYS</span>
+            <span class="status status-ready" data-i18n="statusReady">Hazır</span>
+          </div>
+          <h3 data-i18n="c11Title">Aşırı ve Düşük Gerilim Koruma Röleleri</h3>
+          <p data-i18n="c11Desc">Aşırı gerilim, düşük gerilim ve alt+üst gerilim kontrol rölelerinin 1–60 sn gecikmeli tepkisi ve canlı şeması.</p>
+        </div>
+        <div class="card-footer">
+          <code>11-gerilim-koruma-roleleri.html</code>
+          <a href="11-gerilim-koruma-roleleri.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
+        </div>
+      </article>
+
+      <!-- 12 -->
+      <article class="card" data-status="ready" data-cat="protect">
+        <div>
+          <div class="card-top">
+            <span class="module-code">1.2.5 • FUSES</span>
+            <span class="status status-ready" data-i18n="statusReady">Hazır</span>
+          </div>
+          <h3 data-i18n="c12Title">Sigortalar (Buşonlu, NH Bıçaklı, Otomatik)</h3>
+          <p data-i18n="c12Desc">Komponent iç yapıları, sinyal pulu, ellik kullanımı, manet hareketi ve seri devre şeması simülasyonu.</p>
+        </div>
+        <div class="card-footer">
+          <code>12-sigortalar.html</code>
+          <a href="12-sigortalar.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
+        </div>
+      </article>
+
+      <!-- 13 -->
+      <article class="card" data-status="ready" data-cat="power">
+        <div>
+          <div class="card-top">
+            <span class="module-code">1.3 • SWITCHES</span>
+            <span class="status status-ready" data-i18n="statusReady">Hazır</span>
+          </div>
+          <h3 data-i18n="c13Title">Şalterleri Tanıma ve Seçme</h3>
+          <p data-i18n="c13Desc">Paket şalter (SOC–S3C, L/X), üzengili/kollu şalter (ark hücresi), kompakt şalter ve sigorta üstü seçim testi.</p>
+        </div>
+        <div class="card-footer">
+          <code>13-salterler.html</code>
+          <a href="13-salterler.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
+        </div>
+      </article>
+
+      <!-- 14 -->
+      <article class="card" data-status="ready" data-cat="power">
+        <div>
+          <div class="card-top">
+            <span class="module-code">1.4 • MOTOR PROTECTION</span>
+            <span class="status status-ready" data-i18n="statusReady">Hazır</span>
+          </div>
+          <h3 data-i18n="c14Title">Motor Devrelerinde Sigorta ve Termik Seçimi</h3>
+          <p data-i18n="c14Desc">Sigorta + Kontaktör + Termik üçlü kombinasyonu, Tablo 1.17 seçim değerleri, aşırı yük ve kısa devre deneyleri.</p>
+        </div>
+        <div class="card-footer">
+          <code>14-motor-sigorta-termik.html</code>
+          <a href="14-motor-sigorta-termik.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
+        </div>
+      </article>
+
+      <!-- 15 -->
+      <article class="card" data-status="ready" data-cat="power">
+        <div>
+          <div class="card-top">
+            <span class="module-code">1.5 • COMPENSATION</span>
+            <span class="status status-ready" data-i18n="statusReady">Hazır</span>
+          </div>
+          <h3 data-i18n="c15Title">Kompanzasyon Elemanlarını Tanıma ve Seçme</h3>
+          <p data-i18n="c15Desc">RGKR, akım trafosu, öndirençli kontaktör, kondansatör ve deşarj direnci şemaları ile Cos φ & c/k hesabı.</p>
+        </div>
+        <div class="card-footer">
+          <code>15-kompanzasyon.html</code>
+          <a href="15-kompanzasyon.html" class="btn-link" data-i18n="btnOpen">Aç →</a>
+        </div>
+      </article>
+
+      <!-- 16 (Planlanan - Öğrenme Faaliyeti 2) -->
+      <article class="card" data-status="soon" data-cat="soon">
         <div>
           <div class="card-top">
             <span class="module-code">2.1 – 2.2 • SCHEMATICS</span>
             <span class="status status-soon" data-i18n="statusSoon">Sırada</span>
           </div>
-          <h3 data-i18n="c5Title">Pano Yerleşim Krokisi ve Tek Hat Şeması</h3>
-          <p data-i18n="c5Desc">Giriş, dağıtım ve kompanzasyon bölmeleri yerleşim kuralları ve tek hat şeması okuma.</p>
+          <h3 data-i18n="c16Title">Pano Yerleşim Krokisi ve Tek Hat Şeması</h3>
+          <p data-i18n="c16Desc">1., 2. ve 3. bölme yerleşim kuralları, ön/arka görünüş çizimi ve tek hat şeması okuma simülasyonu.</p>
         </div>
         <div class="card-footer">
-          <span><code>05-pano-proje.html</code></span>
+          <code>16-pano-proje.html</code>
           <span class="btn-disabled" data-i18n="btnSoon">Hazırlanıyor</span>
         </div>
       </article>
 
-      <article class="card" data-status="soon">
+      <!-- 17 (Planlanan - Öğrenme Faaliyeti 3) -->
+      <article class="card" data-status="soon" data-cat="soon">
         <div>
           <div class="card-top">
             <span class="module-code">3.1 – 3.3 • ENCLOSURE</span>
             <span class="status status-soon" data-i18n="statusSoon">Sırada</span>
           </div>
-          <h3 data-i18n="c6Title">Pano Seçimi ve Montaja Hazırlama</h3>
-          <p data-i18n="c6Desc">DKP sac tabla, montaj rayları, klemens grupları, baralar ve kapak hazırlama rehberi.</p>
+          <h3 data-i18n="c17Title">Pano Seçimi ve Montaja Hazırlama</h3>
+          <p data-i18n="c17Desc">Pano çeşitleri, teknik/özel şartnameler, DKP sac tabla, bara/klemens ve kapak montaj hazırlığı.</p>
         </div>
         <div class="card-footer">
-          <span><code>06-pano-montaj.html</code></span>
+          <code>17-pano-montaj.html</code>
           <span class="btn-disabled" data-i18n="btnSoon">Hazırlanıyor</span>
         </div>
       </article>
@@ -438,11 +627,11 @@
     </div>
     <section class="roadmap">
       <div class="roadmap-box">
-        <h4 data-i18n="r1Title">Öğrenme Faaliyeti 1: Malzeme Tanıma ve Seçme</h4>
+        <h4 data-i18n="r1Title">Öğrenme Faaliyeti 1: Malzeme Tanıma ve Seçme (Tamamlandı)</h4>
         <ul>
-          <li data-i18n="r1Item1">Paket şalter, buton, sinyal lambası, sınır anahtarı, zaman rölesi ve kontaktörler</li>
-          <li data-i18n="r1Item2">Aşırı akım, faz koruma, faz sırası, gerilim röleleri ve sigortalar</li>
-          <li data-i18n="r1Item3">Motor akım hesapları, termik-sigorta seçimi ve kompanzasyon</li>
+          <li data-i18n="r1Item1">1.1 Paket şalter, buton, sinyal lambası, sınır anahtarı, zaman rölesi, kontaktör ve röleler</li>
+          <li data-i18n="r1Item2">1.2 Aşırı akım, faz koruma, faz sırası, gerilim röleleri ve sigortalar</li>
+          <li data-i18n="r1Item3">1.3–1.5 Şalter seçimi, motor termik/sigorta hesabı ve kompanzasyon sistemleri</li>
         </ul>
       </div>
       <div class="roadmap-box">
@@ -466,7 +655,7 @@
 
   <footer>
     <p data-i18n="footerText">
-      MEGEP "Panoyu Montaja Hazırlama" (522EE0068) modülünden esinlenilerek ücretsiz eğitim amacıyla hazırlanmıştır.
+      Elektrik Panosu Montaj ve Kumanda Simülatörleri • Muhammet Cem UÇAR
     </p>
   </footer>
 
@@ -474,37 +663,62 @@
     const translations = {
       tr: {
         navTitle: "Pano Montaj & Kumanda Simülatörleri",
-        heroTag: "MEGEP Elektrik-Elektronik Teknolojisi • Açık Eğitim Portalı",
+        heroTag: "Elektrik-Elektronik Teknolojisi • Açık Eğitim Simülatörleri",
         heroTitle: "Panoyu Montaja Hazırlama — Etkileşimli Simülasyonlar",
-        heroDesc: "Elektrik panolarında kullanılan kumanda elemanları, koruma röleleri, sigortalar, bağlantı şemaları ve pano yerleşim kurallarını tarayıcı üzerinde etkileşimli deneylerle öğrenin.",
-        stat1Label: "Kaynak Modül:",
+        heroDesc: "Elektrik panolarında kullanılan kumanda elemanları, koruma röleleri, sigortalar, şalterler, kompanzasyon sistemleri ve bağlantı şemalarını tarayıcı üzerinde etkileşimli deneylerle öğrenin.",
+        stat1Label: "Yayındaki Simülasyon:",
         stat2Label: "Dil Desteği:",
-        stat3Label: "Lisans:",
+        stat3Label: "Hazırlayan:",
         simSectionTitle: "Etkileşimli Simülasyon Modülleri",
-        filterAll: "Tümü",
-        filterReady: "Yayında",
-        filterSoon: "Planlanan",
+        filterAll: "Tümü (17)",
+        filterReady: "Yayında (15)",
+        filterControl: "1.1 Kumanda (7)",
+        filterProtect: "1.2 Koruma (5)",
+        filterPower: "1.3–1.5 Şalter & Kompanzasyon (3)",
+        filterSoon: "Planlanan (2)",
         statusReady: "Hazır",
         statusSoon: "Sırada",
         btnOpen: "Aç →",
         btnSoon: "Hazırlanıyor",
-        c1Title: "Paket Şalterler ve Çalışma Diyagramı",
-        c1Desc: "Eksantrik dilim yapısı, 0-1-2 konum geçişleri ve kontak açma/kapama diyagramı (X işaretleri) simülasyonu.",
-        c2Title: "Butonlar, Sinyal Lambaları ve Zaman Röleleri",
-        c2Desc: "Start-Stop butonları, sınır anahtarları, çekmede/düşmede gecikmeli ve çift zaman ayarlı röle deneyleri.",
-        c3Title: "Faz Sırası ve Motor Koruma Rölesi (Şekil 1.21)",
-        c3Desc: "R-S-T faz sırası değişimi, mühürleme devresi (K1) ve ters dönüş korumasının canlı devre simülasyonu.",
-        c4Title: "Buşonlu Sigorta İç Yapısı ve Çalışması",
-        c4Desc: "Vis kontak engeli, eriyen tel, kuvartz kumu ark sönümlemesi ve sinyal pulu mekanizması.",
-        c5Title: "Pano Yerleşim Krokisi ve Tek Hat Şeması",
-        c5Desc: "Giriş, dağıtım ve kompanzasyon bölmeleri yerleşim kuralları ve tek hat şeması okuma.",
-        c6Title: "Pano Seçimi ve Montaja Hazırlama",
-        c6Desc: "DKP sac tabla, montaj rayları, klemens grupları, baralar ve kapak hazırlama rehberi.",
+        c01Title: "Paket Şalterler ve Çalışma Diyagramı",
+        c01Desc: "Eksantrik dilim mekanizması, 0-1-2 konum geçişleri, yaylı geri dönüş ve kontak çalışma diyagramı (X işaretleri).",
+        c02Title: "Kumanda Butonları ve Sembolleri",
+        c02Desc: "Start (NO), Stop (NC), çekmeli, iki yollu (jog), kenetlemeli ve kalıcı tip butonların canlı kontak simülasyonu.",
+        c03Title: "Sinyal Lambaları ve Pano Montajı",
+        c03Desc: "Yeşil, kırmızı, sarı lensler; neon ve akkor ampullerin devre gerilimi uyumu ve pano kapağı kesit görünümü.",
+        c04Title: "Sınır Anahtarları (Limit Switches)",
+        c04Desc: "Makaralı, pimli ve manyetik sınır anahtarları; ani temaslı/kalıcı modlar ve pimli tipte kurs aşımı deneyi.",
+        c05Title: "Zaman Röleleri (Çekmede / Düşmede Gecikmeli)",
+        c05Desc: "Canlı kontak şeması, çekmede/düşmede gecikmeli, flaşör, yıldız-üçgen geçişi ve RC süre hesaplayıcı.",
+        c06Title: "Kontaktörler ve AC-3 Seçim Hesabı",
+        c06Desc: "AC bakır kısa devre halkası, DC anti-manyetik pul, palet hareketi ve AC-3 kapama/kesme kapasite hesabı.",
+        c07Title: "Röleler ve Devreye Göre Seçim Kontrolü",
+        c07Desc: "Elektromıknatıs, palet, plastik pul, paralel C1 kondansatörü ve bobin gerilimi/kontak akımı uygunluk testi.",
+        c08Title: "Aşırı Akım Röleleri (Termik / Manyetik)",
+        c08Desc: "Seri güç hattı ve kumanda NC kontağı şeması, kısa süreli kalkış akımı toleransı ve kurma (reset) deneyi.",
+        c09Title: "Faz Koruma Röleleri (İki Faza Kalma)",
+        c09Desc: "R-S-T faz kesme/geri açma butonları, ~1,5 sn koruma tepkisi, 15 kW sınırı kuralı ve canlı bağlantı şeması.",
+        c10Title: "Faz Sırası ve Motor Koruma Rölesi (Şekil 1.21)",
+        c10Desc: "R-S-T faz sırası değişimi, Start/Stop ve K1 mühürleme devresi şeması ile ters dönüş koruma simülasyonu.",
+        c11Title: "Aşırı ve Düşük Gerilim Koruma Röleleri",
+        c11Desc: "Aşırı gerilim, düşük gerilim ve alt+üst gerilim kontrol rölelerinin 1–60 sn gecikmeli tepkisi ve canlı şeması.",
+        c12Title: "Sigortalar (Buşonlu, NH Bıçaklı, Otomatik)",
+        c12Desc: "Komponent iç yapıları, sinyal pulu, ellik kullanımı, manet hareketi ve seri devre şeması simülasyonu.",
+        c13Title: "Şalterleri Tanıma ve Seçme",
+        c13Desc: "Paket şalter (SOC–S3C, L/X), üzengili/kollu şalter (ark hücresi), kompakt şalter ve sigorta üstü seçim testi.",
+        c14Title: "Motor Devrelerinde Sigorta ve Termik Seçimi",
+        c14Desc: "Sigorta + Kontaktör + Termik üçlü kombinasyonu, Tablo 1.17 seçim değerleri, aşırı yük ve kısa devre deneyleri.",
+        c15Title: "Kompanzasyon Elemanlarını Tanıma ve Seçme",
+        c15Desc: "RGKR, akım trafosu, öndirençli kontaktör, kondansatör ve deşarj direnci şemaları ile Cos φ & c/k hesabı.",
+        c16Title: "Pano Yerleşim Krokisi ve Tek Hat Şeması",
+        c16Desc: "1., 2. ve 3. bölme yerleşim kuralları, ön/arka görünüş çizimi ve tek hat şeması okuma simülasyonu.",
+        c17Title: "Pano Seçimi ve Montaja Hazırlama",
+        c17Desc: "Pano çeşitleri, teknik/özel şartnameler, DKP sac tabla, bara/klemens ve kapak montaj hazırlığı.",
         roadmapTitle: "Modül Öğrenme Faaliyetleri Haritası",
-        r1Title: "Öğrenme Faaliyeti 1: Malzeme Tanıma ve Seçme",
-        r1Item1: "Paket şalter, buton, sinyal lambası, sınır anahtarı, zaman rölesi ve kontaktörler",
-        r1Item2: "Aşırı akım, faz koruma, faz sırası, gerilim röleleri ve sigortalar",
-        r1Item3: "Motor akım hesapları, termik-sigorta seçimi ve kompanzasyon",
+        r1Title: "Öğrenme Faaliyeti 1: Malzeme Tanıma ve Seçme (Tamamlandı)",
+        r1Item1: "1.1 Paket şalter, buton, sinyal lambası, sınır anahtarı, zaman rölesi, kontaktör ve röleler",
+        r1Item2: "1.2 Aşırı akım, faz koruma, faz sırası, gerilim röleleri ve sigortalar",
+        r1Item3: "1.3–1.5 Şalter seçimi, motor termik/sigorta hesabı ve kompanzasyon sistemleri",
         r2Title: "Öğrenme Faaliyeti 2: Proje ve Şema Çizimi",
         r2Item1: "1., 2. ve 3. bölme yerleşim düzeni ve pano krokisi",
         r2Item2: "Elektrik bağlantı şemaları ve pano ön görünüş çizimi",
@@ -513,41 +727,66 @@
         r3Item1: "Kuvvet, dağıtım, kumanda, şantiye ve etanş pano çeşitleri",
         r3Item2: "Teknik şartname ve özel şartname kriterleri",
         r3Item3: "Sac tabla, gövde, bara/klemens ve kapak montaj hazırlığı",
-        footerText: "MEGEP 'Panoyu Montaja Hazırlama' (522EE0068) modülünden esinlenilerek ücretsiz eğitim amacıyla hazırlanmıştır."
+        footerText: "Elektrik Panosu Montaj ve Kumanda Simülatörleri • Muhammet Cem UÇAR"
       },
       en: {
         navTitle: "Panel Assembly & Control Simulators",
-        heroTag: "MEGEP Electrical-Electronics Technology • Open Educational Portal",
+        heroTag: "Electrical-Electronics Technology • Open Educational Simulators",
         heroTitle: "Preparing the Panel for Assembly — Interactive Simulators",
-        heroDesc: "Explore control elements, protective relays, fuses, wiring schematics, and panel compartment rules through interactive browser-based simulations.",
-        stat1Label: "Reference Module:",
+        heroDesc: "Explore control devices, protective relays, fuses, switches, reactive power compensation, and wiring diagrams through interactive browser simulations.",
+        stat1Label: "Live Simulators:",
         stat2Label: "Languages:",
-        stat3Label: "License:",
+        stat3Label: "Author:",
         simSectionTitle: "Interactive Simulation Modules",
-        filterAll: "All",
-        filterReady: "Available",
-        filterSoon: "Planned",
+        filterAll: "All (17)",
+        filterReady: "Available (15)",
+        filterControl: "1.1 Control (7)",
+        filterProtect: "1.2 Protection (5)",
+        filterPower: "1.3–1.5 Switches & PF (3)",
+        filterSoon: "Planned (2)",
         statusReady: "Ready",
         statusSoon: "Next Up",
         btnOpen: "Launch →",
         btnSoon: "In Progress",
-        c1Title: "Cam Switches & Switching Diagrams",
-        c1Desc: "Eccentric cam disc mechanism, 0-1-2 position transitions, and contact truth-table diagrams (X marks).",
-        c2Title: "Pushbuttons, Pilot Lamps & Timer Relays",
-        c2Desc: "Start-Stop pushbuttons, limit switches, on-delay, off-delay, and dual-timer relay experiments.",
-        c3Title: "Phase Sequence & Motor Protection Relay (Fig. 1.21)",
-        c3Desc: "Live simulation of R-S-T phase reversal, K1 latching circuit, and reverse-rotation protection.",
-        c4Title: "Cartridge / Bottle Fuse Internal Mechanism",
-        c4Desc: "Gauge ring rejection, fuse element melting, quartz sand arc quenching, and indicator flag.",
-        c5Title: "Panel Layout Sketch & Single-Line Diagram",
-        c5Desc: "Incoming, distribution, and compensation compartment rules and single-line diagram reading.",
-        c6Title: "Panel Selection & Assembly Preparation",
-        c6Desc: "Sheet-metal mounting plates, DIN rails, terminal blocks, busbars, and enclosure preparation.",
+        c01Title: "Cam Switches & Switching Diagrams",
+        c01Desc: "Eccentric cam slice mechanism, 0-1-2 position transitions, spring return, and contact truth-table diagrams.",
+        c02Title: "Control Pushbuttons & Symbols",
+        c02Desc: "Live contact simulation for Start (NO), Stop (NC), pull, two-way (jog), detent, and maintained pushbuttons.",
+        c03Title: "Pilot Signal Lamps & Panel Mounting",
+        c03Desc: "Green, red, and yellow lenses; neon vs. incandescent voltage matching and front panel cross-section.",
+        c04Title: "Limit Switches (Mechanical & Magnetic)",
+        c04Desc: "Roller, plunger, and magnetic limit switches; momentary vs. maintained modes and plunger over-travel test.",
+        c05Title: "Time Delay Relays (On/Off-Delay & Star-Delta)",
+        c05Desc: "Live contact schematic, on-delay, off-delay, flasher, star-delta transition, and RC time calculator.",
+        c06Title: "Contactors & AC-3 Capacity Sizing",
+        c06Desc: "AC copper shading ring, DC anti-magnetic shim, pallet action, and AC-3 making/breaking calculator.",
+        c07Title: "Control Relays & Circuit Suitability",
+        c07Desc: "Electromagnet, pallet, plastic disc, parallel C1 capacitor, and coil voltage / contact current check.",
+        c08Title: "Overcurrent Relays (Thermal / Magnetic)",
+        c08Desc: "Series power path & NC contact schematic, startup surge tolerance, and manual reset experiment.",
+        c09Title: "Phase Failure Relays (Single-Phasing)",
+        c09Desc: "R-S-T phase drop/restore toggles, ~1.5 s trip response, 15 kW rule, and live wiring diagram.",
+        c10Title: "Phase Sequence & Motor Protection Relay (Fig. 1.21)",
+        c10Desc: "R-S-T sequence swapping, Start/Stop with K1 latching schematic, and reverse-rotation protection.",
+        c11Title: "Over & Under Voltage Protection Relays",
+        c11Desc: "Over-voltage, under-voltage, and min+max window relays with 1–60 s delay and live schematic.",
+        c12Title: "Fuses (Bottle, NH Blade & MCB)",
+        c12Desc: "Internal construction, indicator flag, insulated puller gloves, MCB lever, and series circuit diagram.",
+        c13Title: "Switch Recognition & Selection",
+        c13Desc: "Cam switches (SOC–S3C, L/X), knife/lever switches with arc chutes, MCCBs, and upstream sizing check.",
+        c14Title: "Motor Fuse & Thermal Overload Selection",
+        c14Desc: "Fuse + Contactor + Thermal trio, Table 1.17 selection values, overload and short-circuit experiments.",
+        c15Title: "Power Factor Compensation Components",
+        c15Desc: "RGKR relay, CT placement, pre-charge contactor, capacitor & discharge resistor diagrams, Cos φ & c/k calculator.",
+        c16Title: "Panel Layout Sketch & Single-Line Diagram",
+        c16Desc: "Compartment 1, 2, and 3 layout rules, front/rear views, and single-line diagram reading simulation.",
+        c17Title: "Panel Selection & Assembly Preparation",
+        c17Desc: "Enclosure types, technical/custom specs, DKP mounting plates, busbars/terminals, and door prep.",
         roadmapTitle: "Curriculum Learning Activities Roadmap",
-        r1Title: "Activity 1: Component Recognition & Selection",
-        r1Item1: "Cam switches, pushbuttons, pilot lamps, limit switches, timers, and contactors",
-        r1Item2: "Overcurrent, phase-failure, phase-sequence, voltage relays, and fuses",
-        r1Item3: "Motor current calculations, thermal/fuse sizing, and reactive compensation",
+        r1Title: "Activity 1: Component Recognition & Selection (Completed)",
+        r1Item1: "1.1 Cam switches, pushbuttons, signal lamps, limit switches, timers, contactors, and relays",
+        r1Item2: "1.2 Overcurrent, phase-failure, phase-sequence, voltage relays, and fuses",
+        r1Item3: "1.3–1.5 Switch selection, motor thermal/fuse sizing, and reactive compensation",
         r2Title: "Activity 2: Project & Schematic Drawings",
         r2Item1: "Compartment 1, 2, and 3 layout rules and panel sketches",
         r2Item2: "Electrical wiring diagrams and panel front-view drawings",
@@ -556,7 +795,7 @@
         r3Item1: "Power, distribution, control, construction-site, and weatherproof enclosures",
         r3Item2: "Technical specifications and custom project requirements",
         r3Item3: "Mounting plate, enclosure frame, busbars/terminals, and door preparation",
-        footerText: "Inspired by the MEGEP 'Preparing the Panel for Assembly' (522EE0068) module for free educational use."
+        footerText: "Electrical Panel Assembly & Control Simulators • Muhammet Cem UÇAR"
       }
     };
 
@@ -577,11 +816,14 @@
       document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
       document.querySelectorAll('#sim-grid .card').forEach(card => {
-        if (filter === 'all' || card.getAttribute('data-status') === filter) {
-          card.style.display = 'flex';
-        } else {
-          card.style.display = 'none';
-        }
+        const st = card.getAttribute('data-status');
+        const cat = card.getAttribute('data-cat');
+        const show =
+          filter === 'all' ||
+          (filter === 'ready' && st === 'ready') ||
+          (filter === 'soon' && st === 'soon') ||
+          cat === filter;
+        card.style.display = show ? 'flex' : 'none';
       });
     }
 
